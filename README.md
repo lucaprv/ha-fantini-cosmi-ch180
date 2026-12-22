@@ -2,7 +2,9 @@
 
 Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, tramite il cloud Intelliclima+.
 
-> **Stato: sperimentale.** Provata con test automatici su un cloud simulato (Home Assistant 2026.2 e 2026.10), non ancora verificata su un termostato reale.
+> **Stato:** funzionante su un CH180WiFi reale, con valori sincronizzati nei due sensi tra Home Assistant e l'app Intelliclima+ per Android. Altri modelli non sono supportati. Superati anche i test automatici su Home Assistant 2026.2 e 2026.10.
+
+> **Attenzione:** software non ufficiale che comanda un impianto di riscaldamento. Leggi il [disclaimer](#disclaimer) prima di usarlo.
 
 ## Funzioni
 
@@ -31,6 +33,17 @@ Poi: Impostazioni > Dispositivi e servizi > Aggiungi integrazione > **Fantini Co
 - La stagione e il programma interno si modificano solo dall'app o dal termostato.
 
 Non pubblicare credenziali nelle segnalazioni.
+
+## Disclaimer
+
+- Il software è fornito **"così com'è", senza garanzie** di alcun tipo, esplicite o implicite. Lo usi a tuo rischio.
+- Nei limiti consentiti dalla legge, l'autore e i collaboratori non rispondono di guasti o danni a termostato, caldaia, impianto o abitazione, di consumi anomali, mancato riscaldamento, congelamento delle tubazioni, perdita di dati, sospensione dell'account Intelliclima+ o altri danni derivanti dall'uso, dall'uso improprio o dal mancato funzionamento.
+- **Non è un dispositivo di sicurezza.** Non usarlo come unica protezione antigelo o contro il surriscaldamento, né dove un malfunzionamento può mettere in pericolo persone, animali o cose. Mantieni attive le protezioni del termostato e della caldaia.
+- Internet, il cloud del produttore o Home Assistant possono interrompersi: il termostato può restare sull'ultima impostazione ricevuta.
+- Usalo solo con dispositivi e account tuoi, o per cui hai l'autorizzazione, e verifica le condizioni d'uso del servizio Intelliclima+ e della garanzia.
+- Gli interventi sull'impianto elettrico o termico spettano a personale qualificato.
+
+Valgono inoltre le sezioni 7 e 8 della licenza Apache-2.0 (esclusione di garanzia e limitazione di responsabilità).
 
 ## Crediti e licenza
 
