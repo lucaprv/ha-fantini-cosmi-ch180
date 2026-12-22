@@ -1,0 +1,75 @@
+# Programma settimanale del CH180WiFi gestito da Home Assistant.
+# Salvare in /config/packages/ (serve "packages: !include_dir_named packages"
+# sotto "homeassistant:" in configuration.yaml).
+# Prima creare dall'interfaccia l'aiutante "Pianificazione" chiamato
+# "Programma riscaldamento" -> schedule.programma_riscaldamento
+# Sostituire climate.ch180wifi con il nome della propria entità.
+
+input_boolean:
+  programma_ch180:
+    name: Programma settimanale attivo
+    icon: mdi:calendar-clock
+
+input_number:
+  ch180_comfort:
+    name: Temperatura comfort
+    min: 15
+    max: 25
+    step: 0.5
+    unit_of_measurement: "°C"
+    icon: mdi:sun-thermometer
+  ch180_economy:
+    name: Temperatura economy
+    min: 10
+    max: 22
+    step: 0.5
+    unit_of_measurement: "°C"
+    icon: mdi:weather-night
+
+automation:
+  - id: ch180_programma_settimanale
+    alias: CH180 - Programma settimanale
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id:
+          - schedule.programma_riscaldamento
+          - input_boolean.programma_ch180
+          - input_number.ch180_comfort
+          - input_number.ch180_economy
+      # Termostato riacceso o di nuovo raggiungibile
+      - trigger: state
+        entity_id: climate.ch180wifi
+        from: ["off", unavailable, unknown]
+    conditions:
+      - condition: state
+        entity_id: input_boolean.programma_ch180
+        state: "on"
+      - condition: state
+        entity_id: schedule.programma_riscaldamento
+        state: ["on", "off"]
+      # Se è spento resta spento; in estate (cool) non interviene
+      - condition: state
+        entity_id: climate.ch180wifi
+        state: [heat, auto]
+    actions:
+      - variables:
+          # Una fascia può avere una temperatura propria: dato "temperatura"
+          obiettivo: >-
+            {% if is_state('schedule.programma_riscaldamento', 'on') %}
+              {{ state_attr('schedule.programma_riscaldamento', 'temperatura')
+                 | float(states('input_number.ch180_comfort') | float(20)) }}
+            {% else %}
+              {{ states('input_number.ch180_economy') | float(17) }}
+            {% endif %}
+      - condition: template
+        value_template: >-
+          {{ not is_state('climate.ch180wifi', 'heat')
+             or state_attr('climate.ch180wifi', 'temperature') | float(0)
+                != obiettivo | float }}
+      - action: climate.set_temperature
+        target:
+          entity_id: climate.ch180wifi
+        data:
+          temperature: "{{ obiettivo | float }}"
+          hvac_mode: heat

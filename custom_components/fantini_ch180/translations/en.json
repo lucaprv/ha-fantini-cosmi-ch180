@@ -1,0 +1,107 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Intelliclima+",
+        "description": "Use your Intelliclima+ username, not your email address.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The Intelliclima+ password is no longer valid.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong username or password",
+      "cannot_connect": "Intelliclima+ cloud not reachable",
+      "no_devices": "No CH180WiFi found on this account"
+    },
+    "abort": {
+      "already_configured": "Account already configured",
+      "reauth_successful": "Password updated"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "setpoint": {
+        "name": "Active setpoint"
+      },
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "manual": "Manual",
+          "auto": "Automatic",
+          "holiday": "Holiday",
+          "jolly": "Jolly",
+          "off": "Off"
+        }
+      },
+      "season": {
+        "name": "Season",
+        "state": {
+          "winter": "Winter",
+          "summer": "Summer"
+        }
+      },
+      "t1_winter": {
+        "name": "T1 winter"
+      },
+      "t2_winter": {
+        "name": "T2 winter"
+      },
+      "t3_winter": {
+        "name": "T3 winter"
+      },
+      "t1_summer": {
+        "name": "T1 summer"
+      },
+      "t2_summer": {
+        "name": "T2 summer"
+      },
+      "t3_summer": {
+        "name": "T3 summer"
+      },
+      "manual_winter": {
+        "name": "Manual winter"
+      },
+      "manual_summer": {
+        "name": "Manual summer"
+      },
+      "antifreeze": {
+        "name": "Antifreeze"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "last_online": {
+        "name": "Last contact"
+      },
+      "alarms": {
+        "name": "Alarms"
+      },
+      "wifi_quality": {
+        "name": "Wi-Fi quality"
+      }
+    },
+    "binary_sensor": {
+      "relay": {
+        "name": "Relay"
+      },
+      "online": {
+        "name": "Connection"
+      }
+    }
+  }
+}

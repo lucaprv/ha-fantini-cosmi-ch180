@@ -1,0 +1,191 @@
+"""Client per il cloud Intelliclima+ (API non documentata).
+
+Protocollo CH180WiFi ricavato da ruizmarc/homebridge-intelliclima
+(licenza Apache-2.0), riscritto in Python per Home Assistant.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import logging
+from typing import Any
+from urllib.parse import quote
+import uuid
+
+import aiohttp
+from yarl import URL
+
+from .const import API_URL, COMMAND_DELAY, SUPPORTED_MODELS
+
+_LOGGER = logging.getLogger(__name__)
+
+MODE_MANUAL = 0
+MODE_AUTO = 1
+MODE_HOLIDAY = 2
+MODE_JOLLY = 3
+MODE_OFF = 4
+
+PRE_MODE_FRAME = "2600000000"
+
+
+class CloudError(Exception):
+    """Errore del cloud o risposta inattesa."""
+
+
+class AuthError(CloudError):
+    """Nome utente o password errati."""
+
+
+def mode_frame(mode: int, season: int, zone: int) -> str:
+    """Comando di cambio modalità."""
+    return f"1B0{mode}0{season}00{zone:X}0"
+
+
+def temperature_frame(celsius: float, season: int, zone: int) -> str:
+    """Comando di setpoint manuale: gradi e decimi in due byte distinti."""
+    whole, tenths = divmod(round(celsius * 10), 10)
+    return f"0C{whole:02X}{tenths:02X}0{season}{zone:X}0"
+
+
+class IntelliclimaClient:
+    """Sessione verso il cloud."""
+
+    def __init__(
+        self, session: aiohttp.ClientSession, username: str, password: str
+    ) -> None:
+        self._session = session
+        self._username = username
+        self._password = password
+        self._token = ""
+        self._user_id = ""
+        self._ids: list[str] = []
+        self._lock = asyncio.Lock()
+
+    async def _post(self, path: str, body: Any = None, auth: bool = True) -> dict:
+        headers = {}
+        if auth:
+            headers = {
+                "Token": self._token,
+                "Tokenid": self._user_id,
+                "Reqid": "xxx",
+            }
+        try:
+            async with asyncio.timeout(20):
+                async with self._session.post(
+                    URL(API_URL + path, encoded=True), json=body, headers=headers
+                ) as resp:
+                    if resp.status in (401, 403):
+                        raise CloudError("Sessione rifiutata")
+                    resp.raise_for_status()
+                    data = json.loads(await resp.text())
+        except (aiohttp.ClientError, TimeoutError, ValueError) as err:
+            # Il percorso di login contiene l'hash della password: non esporlo.
+            raise CloudError(f"Cloud non raggiungibile ({type(err).__name__})") from None
+        if not isinstance(data, dict):
+            raise CloudError("Risposta inattesa")
+        return data
+
+    async def _login(self) -> None:
+        digest = hashlib.sha256(self._password.encode()).hexdigest()
+        data = await self._post(
+            f"user/login/{quote(self._username, safe='')}/{digest}",
+            {
+                "manufacturer": "Home Assistant",
+                "model": "Home Assistant",
+                "platform": "Home Assistant",
+                "version": "1.0.0",
+                "serial": "unknown",
+                "uuid": str(uuid.uuid4()).upper(),
+                "language": "english",
+            },
+            auth=False,
+        )
+        if data.get("status") != "OK":
+            if data.get("error") in ("NO_USERNAME", "NO_PASSWORD"):
+                raise AuthError("Credenziali errate")
+            raise CloudError("Accesso rifiutato dal cloud")
+        if not data.get("token") or not data.get("id"):
+            raise CloudError("Accesso senza token")
+        self._token = str(data["token"])
+        self._user_id = str(data["id"])
+
+        homes = await self._post(f"casa/elenco2/{self._user_id}")
+        houses = homes.get("houses")
+        if homes.get("status") != "OK":
+            raise CloudError("Elenco case non disponibile")
+        ids: list[str] = []
+        for devices in houses.values() if isinstance(houses, dict) else []:
+            for device in devices:
+                dev_id = str(device.get("id", ""))
+                if dev_id.isdigit() and int(dev_id) > 0 and dev_id not in ids:
+                    ids.append(dev_id)
+        self._ids = ids
+
+    async def _read(self) -> dict[str, dict]:
+        found: dict[str, dict] = {}
+        for dev_id in self._ids:
+            data = await self._post(
+                "sync/cronos380",
+                {
+                    "IDs": dev_id,
+                    "ECOs": "",
+                    "includi_eco": True,
+                    "includi_ledot": True,
+                },
+            )
+            if data.get("status") != "OK" or not isinstance(data.get("data"), list):
+                raise CloudError("Lettura non riuscita")
+            for item in data["data"]:
+                model = item.get("model")
+                if isinstance(model, str):
+                    try:
+                        model = json.loads(model)
+                    except ValueError:
+                        model = None
+                name = str(model.get("modello", "")) if isinstance(model, dict) else ""
+                if name.lower() in SUPPORTED_MODELS and item.get("crono_sn"):
+                    found[str(item["crono_sn"])] = item
+                else:
+                    _LOGGER.debug("Dispositivo ignorato, modello: %s", name or "?")
+        return found
+
+    async def read(self) -> dict[str, dict]:
+        """Legge i termostati; se la sessione è scaduta rifà il login una volta."""
+        async with self._lock:
+            if self._token:
+                try:
+                    return await self._read()
+                except CloudError:
+                    _LOGGER.debug("Lettura fallita, rinnovo la sessione")
+            await self._login()
+            return await self._read()
+
+    async def _send(self, serial: str, frame: str) -> None:
+        path = f"crono/send/{quote(serial, safe='')}/{frame}"
+        if self._token:
+            try:
+                if (await self._post(path)).get("status") == "OK":
+                    return
+            except CloudError:
+                pass
+            _LOGGER.debug("Comando rifiutato, rinnovo la sessione")
+        await self._login()
+        if (await self._post(path)).get("status") != "OK":
+            raise CloudError("Comando non accettato")
+
+    async def set_manual(
+        self, serial: str, celsius: float, season: int, zone: int
+    ) -> None:
+        """Imposta il setpoint e passa in manuale."""
+        async with self._lock:
+            await self._send(serial, temperature_frame(celsius, season, zone))
+            await asyncio.sleep(COMMAND_DELAY)
+            await self._send(serial, mode_frame(MODE_MANUAL, season, zone))
+
+    async def set_mode(self, serial: str, mode: int, season: int, zone: int) -> None:
+        """Passa in automatico o spento."""
+        async with self._lock:
+            await self._send(serial, PRE_MODE_FRAME)
+            await self._send(serial, mode_frame(mode, season, zone))

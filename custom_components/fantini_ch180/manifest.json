@@ -1,0 +1,14 @@
+{
+  "domain": "fantini_ch180",
+  "name": "Fantini Cosmi CH180WiFi",
+  "codeowners": [
+    "@lucaprv"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/lucaprv/ha-fantini-cosmi-ch180",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/lucaprv/ha-fantini-cosmi-ch180/issues",
+  "requirements": [],
+  "version": "0.3.1"
+}
