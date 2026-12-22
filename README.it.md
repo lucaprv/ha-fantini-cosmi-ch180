@@ -1,0 +1,54 @@
+# Fantini Cosmi CH180WiFi per Home Assistant
+
+[English](README.md) | **Italiano**
+
+Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, tramite il cloud Intelliclima+.
+
+> **Stato:** funzionante su un CH180WiFi reale, con valori sincronizzati nei due sensi tra Home Assistant e l'app Intelliclima+ per Android. Altri modelli non sono supportati. Superati anche i test automatici su Home Assistant 2026.2 e 2026.10.
+
+> **Attenzione:** software non ufficiale che comanda un impianto di riscaldamento. Leggi il [disclaimer](#disclaimer) prima di usarlo.
+
+## Funzioni
+
+- Entità `climate`: spento, manuale (caldo o freddo secondo la stagione), automatico; setpoint da 5 a 30 °C a passi di 0,5 °C.
+- Sensori: temperatura, umidità, setpoint attivo, modalità, stagione, relè, connessione, temperature T1/T2/T3, manuale e antigelo. Vengono creati solo quelli per cui il termostato invia un valore.
+- Sensori grezzi disattivati di base: firmware, ultimo contatto, allarmi, qualità Wi-Fi.
+- Diagnostica scaricabile senza seriali, password o dati Wi-Fi.
+
+## Installazione
+
+**HACS:** menu ⋮ > Repository personalizzati > aggiungi `https://github.com/lucaprv/ha-fantini-cosmi-ch180`, categoria Integrazione, poi scarica e riavvia Home Assistant.
+
+**Manuale:** copia `custom_components/fantini_ch180` in `/config/custom_components/` e riavvia.
+
+Poi: Impostazioni > Dispositivi e servizi > Aggiungi integrazione > **Fantini Cosmi CH180WiFi**. Inserisci il **nome utente** (non l'email) e la password di Intelliclima+.
+
+## Programma settimanale
+
+`packages/programma_ch180.yaml` contiene un programma settimanale gestito da Home Assistant. Le istruzioni sono nei commenti del file. Non modifica il programma salvato nel termostato.
+
+## Limiti
+
+- Servono Internet e il cloud del produttore. Le API non sono documentate e possono cambiare.
+- Lo stato si aggiorna ogni 60 secondi.
+- Cambiare temperatura in automatico porta il termostato in manuale.
+- La stagione e il programma interno si modificano solo dall'app o dal termostato.
+
+Non pubblicare credenziali nelle segnalazioni.
+
+## Disclaimer
+
+- Il software è fornito **"così com'è", senza garanzie** di alcun tipo, esplicite o implicite. Lo usi a tuo rischio.
+- Nei limiti consentiti dalla legge, l'autore e i collaboratori non rispondono di guasti o danni a termostato, caldaia, impianto o abitazione, di consumi anomali, mancato riscaldamento, congelamento delle tubazioni, perdita di dati, sospensione dell'account Intelliclima+ o altri danni derivanti dall'uso, dall'uso improprio o dal mancato funzionamento.
+- **Non è un dispositivo di sicurezza.** Non usarlo come unica protezione antigelo o contro il surriscaldamento, né dove un malfunzionamento può mettere in pericolo persone, animali o cose. Mantieni attive le protezioni del termostato e della caldaia.
+- Internet, il cloud del produttore o Home Assistant possono interrompersi: il termostato può restare sull'ultima impostazione ricevuta.
+- Usalo solo con dispositivi e account tuoi, o per cui hai l'autorizzazione, e verifica le condizioni d'uso del servizio Intelliclima+ e della garanzia.
+- Gli interventi sull'impianto elettrico o termico spettano a personale qualificato.
+
+Valgono inoltre le sezioni 7 e 8 della licenza Apache-2.0 (esclusione di garanzia e limitazione di responsabilità).
+
+## Crediti e licenza
+
+Protocollo ricavato da [ruizmarc/homebridge-intelliclima](https://github.com/ruizmarc/homebridge-intelliclima) (Apache-2.0). Licenza: Apache-2.0, vedi `LICENSE` e `NOTICE`.
+
+Progetto indipendente, non affiliato a Fantini Cosmi. I marchi appartengono ai rispettivi proprietari.

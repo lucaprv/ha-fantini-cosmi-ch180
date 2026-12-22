@@ -1,52 +1,54 @@
-# Fantini Cosmi CH180WiFi per Home Assistant
+# Fantini Cosmi CH180WiFi for Home Assistant
 
-Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, tramite il cloud Intelliclima+.
+**English** | [Italiano](README.it.md)
 
-> **Stato:** funzionante su un CH180WiFi reale, con valori sincronizzati nei due sensi tra Home Assistant e l'app Intelliclima+ per Android. Altri modelli non sono supportati. Superati anche i test automatici su Home Assistant 2026.2 e 2026.10.
+**Unofficial** integration for the Fantini Cosmi CH180WiFi programmable thermostat, using the Intelliclima+ cloud.
 
-> **Attenzione:** software non ufficiale che comanda un impianto di riscaldamento. Leggi il [disclaimer](#disclaimer) prima di usarlo.
+> **Status:** working on a real CH180WiFi, with values synced both ways between Home Assistant and the Intelliclima+ Android app. Other models are not supported. Automated tests also pass on Home Assistant 2026.2 and 2026.10.
 
-## Funzioni
+> **Warning:** this is unofficial software that controls a heating system. Read the [disclaimer](#disclaimer) before using it.
 
-- Entità `climate`: spento, manuale (caldo o freddo secondo la stagione), automatico; setpoint da 5 a 30 °C a passi di 0,5 °C.
-- Sensori: temperatura, umidità, setpoint attivo, modalità, stagione, relè, connessione, temperature T1/T2/T3, manuale e antigelo. Vengono creati solo quelli per cui il termostato invia un valore.
-- Sensori grezzi disattivati di base: firmware, ultimo contatto, allarmi, qualità Wi-Fi.
-- Diagnostica scaricabile senza seriali, password o dati Wi-Fi.
+## Features
 
-## Installazione
+- `climate` entity: off, manual (heat or cool depending on the season), auto; target temperature from 5 to 30 °C in 0.5 °C steps.
+- Sensors: temperature, humidity, active setpoint, mode, season, relay, connection, T1/T2/T3, manual and antifreeze temperatures. Only those the thermostat reports a value for are created.
+- Raw sensors, disabled by default: firmware, last contact, alarms, Wi-Fi quality.
+- Downloadable diagnostics without serial numbers, passwords or Wi-Fi details.
 
-**HACS:** menu ⋮ > Repository personalizzati > aggiungi `https://github.com/lucaprv/ha-fantini-cosmi-ch180`, categoria Integrazione, poi scarica e riavvia Home Assistant.
+## Installation
 
-**Manuale:** copia `custom_components/fantini_ch180` in `/config/custom_components/` e riavvia.
+**HACS:** ⋮ menu > Custom repositories > add `https://github.com/lucaprv/ha-fantini-cosmi-ch180`, category Integration, then download it and restart Home Assistant.
 
-Poi: Impostazioni > Dispositivi e servizi > Aggiungi integrazione > **Fantini Cosmi CH180WiFi**. Inserisci il **nome utente** (non l'email) e la password di Intelliclima+.
+**Manual:** copy `custom_components/fantini_ch180` to `/config/custom_components/` and restart.
 
-## Programma settimanale
+Then: Settings > Devices & services > Add integration > **Fantini Cosmi CH180WiFi**. Enter your Intelliclima+ **username** (not your email address) and password.
 
-`packages/programma_ch180.yaml` contiene un programma settimanale gestito da Home Assistant. Le istruzioni sono nei commenti del file. Non modifica il programma salvato nel termostato.
+## Weekly program
 
-## Limiti
+`packages/programma_ch180.yaml` contains a weekly program run by Home Assistant. Instructions are in the file's comments (in Italian). It does not change the program stored in the thermostat.
 
-- Servono Internet e il cloud del produttore. Le API non sono documentate e possono cambiare.
-- Lo stato si aggiorna ogni 60 secondi.
-- Cambiare temperatura in automatico porta il termostato in manuale.
-- La stagione e il programma interno si modificano solo dall'app o dal termostato.
+## Limitations
 
-Non pubblicare credenziali nelle segnalazioni.
+- Requires Internet access and the manufacturer's cloud. The API is undocumented and may change.
+- The state is updated every 60 seconds.
+- Changing the temperature in auto mode switches the thermostat to manual.
+- The season and the built-in program can only be changed from the app or the thermostat.
+
+Never post your credentials in issues.
 
 ## Disclaimer
 
-- Il software è fornito **"così com'è", senza garanzie** di alcun tipo, esplicite o implicite. Lo usi a tuo rischio.
-- Nei limiti consentiti dalla legge, l'autore e i collaboratori non rispondono di guasti o danni a termostato, caldaia, impianto o abitazione, di consumi anomali, mancato riscaldamento, congelamento delle tubazioni, perdita di dati, sospensione dell'account Intelliclima+ o altri danni derivanti dall'uso, dall'uso improprio o dal mancato funzionamento.
-- **Non è un dispositivo di sicurezza.** Non usarlo come unica protezione antigelo o contro il surriscaldamento, né dove un malfunzionamento può mettere in pericolo persone, animali o cose. Mantieni attive le protezioni del termostato e della caldaia.
-- Internet, il cloud del produttore o Home Assistant possono interrompersi: il termostato può restare sull'ultima impostazione ricevuta.
-- Usalo solo con dispositivi e account tuoi, o per cui hai l'autorizzazione, e verifica le condizioni d'uso del servizio Intelliclima+ e della garanzia.
-- Gli interventi sull'impianto elettrico o termico spettano a personale qualificato.
+- The software is provided **"as is", without warranties** of any kind, express or implied. Use it at your own risk.
+- To the extent permitted by law, the author and contributors are not liable for faults in or damage to the thermostat, boiler, heating system or home, abnormal energy use, loss of heating, frozen pipes, data loss, suspension of the Intelliclima+ account, or any other damage arising from use, misuse or malfunction.
+- **This is not a safety device.** Do not use it as the only protection against freezing or overheating, or where a malfunction could endanger people, animals or property. Keep the thermostat's and boiler's own protections active.
+- The Internet connection, the manufacturer's cloud or Home Assistant may fail: the thermostat may stay on the last setting it received.
+- Use it only with devices and accounts that are yours or that you are authorised to use, and check the terms of the Intelliclima+ service and of your warranty.
+- Work on electrical or heating systems must be done by qualified personnel.
 
-Valgono inoltre le sezioni 7 e 8 della licenza Apache-2.0 (esclusione di garanzia e limitazione di responsabilità).
+Sections 7 and 8 of the Apache-2.0 licence (disclaimer of warranty and limitation of liability) also apply.
 
-## Crediti e licenza
+## Credits and licence
 
-Protocollo ricavato da [ruizmarc/homebridge-intelliclima](https://github.com/ruizmarc/homebridge-intelliclima) (Apache-2.0). Licenza: Apache-2.0, vedi `LICENSE` e `NOTICE`.
+Protocol derived from [ruizmarc/homebridge-intelliclima](https://github.com/ruizmarc/homebridge-intelliclima) (Apache-2.0). Licence: Apache-2.0, see `LICENSE` and `NOTICE`.
 
-Progetto indipendente, non affiliato a Fantini Cosmi. I marchi appartengono ai rispettivi proprietari.
+Independent project, not affiliated with Fantini Cosmi. Trademarks belong to their respective owners.
