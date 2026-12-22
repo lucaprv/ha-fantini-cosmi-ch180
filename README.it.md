@@ -25,7 +25,7 @@ Poi: Impostazioni > Dispositivi e servizi > Aggiungi integrazione > **Fantini Co
 
 ## Programma settimanale
 
-`packages/programma_ch180.yaml` contiene un programma settimanale gestito da Home Assistant. Le istruzioni sono nei commenti del file. Non modifica il programma salvato nel termostato.
+`packages/programma_ch180.yaml` contiene un programma settimanale gestito da Home Assistant. Segui la [guida](docs/programma-settimanale.md), che contiene anche il codice completo e una scheda per la dashboard. Non modifica il programma salvato nel termostato.
 
 ## Limiti
 

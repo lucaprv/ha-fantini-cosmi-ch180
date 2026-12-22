@@ -25,7 +25,7 @@ Then: Settings > Devices & services > Add integration > **Fantini Cosmi CH180WiF
 
 ## Weekly program
 
-`packages/programma_ch180.yaml` contains a weekly program run by Home Assistant. Instructions are in the file's comments (in Italian). It does not change the program stored in the thermostat.
+`packages/programma_ch180.yaml` contains a weekly program run by Home Assistant. Follow the [guide](docs/weekly-program.md), which also includes the full code and a dashboard card. It does not change the program stored in the thermostat.
 
 ## Limitations
 
