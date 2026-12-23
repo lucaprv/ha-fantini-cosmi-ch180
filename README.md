@@ -118,6 +118,8 @@ Sections 7 and 8 of the Apache-2.0 licence (disclaimer of warranty and limitatio
 
 ## Credits and licence
 
+Developed with the help of Claude, Anthropic's AI assistant, and tested by the author on a real CH180WiFi.
+
 Weekly program format documented by [mrc-labs](https://github.com/ruizmarc/homebridge-intelliclima/issues/4).
 
 Protocol derived from [ruizmarc/homebridge-intelliclima](https://github.com/ruizmarc/homebridge-intelliclima) (Apache-2.0). Licence: Apache-2.0, see `LICENSE` and `NOTICE`.
