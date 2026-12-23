@@ -18,9 +18,15 @@ Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, t
 
 ## Installazione
 
-**HACS:** menu ⋮ > Repository personalizzati > aggiungi `https://github.com/lucaprv/ha-fantini-cosmi-ch180`, categoria Integrazione, poi scarica e riavvia Home Assistant.
+**Marketplace (Home Assistant 2026.11 o successivo):**
 
-**Versioni precedenti:** in HACS apri l'integrazione, menu ⋮ > Scarica di nuovo, poi scegli la versione e riavvia Home Assistant. Le novità di ogni versione sono nel [changelog](CHANGELOG.md).
+1. Impostazioni > Marketplace > **Aggiungi dal collegamento**.
+2. Incolla `https://github.com/lucaprv/ha-fantini-cosmi-ch180` e tocca **Aggiungi**. Serve un account GitHub collegato. Se viene chiesto il tipo, scegli Integrazione.
+3. Apri il progetto, installalo e riavvia Home Assistant.
+
+**HACS (versioni precedenti alla 2026.11):** menu ⋮ > Repository personalizzati > aggiungi lo stesso indirizzo, categoria Integrazione, poi scarica e riavvia.
+
+**Tornare a una versione precedente:** nel Marketplace apri il progetto, menu ⋮ > **Installa un'altra versione** (in HACS: Scarica di nuovo), scegli la versione e riavvia. Prima fai un backup. Le novità di ogni versione sono nel [changelog](CHANGELOG.md).
 
 **Manuale:** copia `custom_components/fantini_ch180` in `/config/custom_components/` e riavvia.
 

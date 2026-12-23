@@ -18,9 +18,15 @@
 
 ## Installation
 
-**HACS:** ⋮ menu > Custom repositories > add `https://github.com/lucaprv/ha-fantini-cosmi-ch180`, category Integration, then download it and restart Home Assistant.
+**Marketplace (Home Assistant 2026.11 or later):**
 
-**Previous versions:** open the integration in HACS, ⋮ menu > Redownload, then choose the version and restart Home Assistant. See the [changelog](CHANGELOG.md) for what changed in each one.
+1. Settings > Marketplace > **Add from link**.
+2. Paste `https://github.com/lucaprv/ha-fantini-cosmi-ch180` and select **Add**. A connected GitHub account is required. If asked for the type, choose Integration.
+3. Open the project, install it and restart Home Assistant.
+
+**HACS (before 2026.11):** ⋮ menu > Custom repositories > add the same address, category Integration, then download it and restart.
+
+**Going back to an earlier version:** open the project in the Marketplace, ⋮ menu > **Install another version** (in HACS: Redownload), choose the version and restart. Make a backup first. See the [changelog](CHANGELOG.md) for what changed in each one.
 
 **Manual:** copy `custom_components/fantini_ch180` to `/config/custom_components/` and restart.
 
