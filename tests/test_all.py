@@ -12,7 +12,7 @@ def _en(enable_custom_integrations):
 
 class Cloud:
     def __init__(s):
-        s.frames=[]; s.logins=0; s.expire=0; s.badpw=False; s.model="CH180WiFi"; s.prog=[]; s.checks=["WAIT","PROGOK"]; s.n=0; s.listfail=False; s.lost=False; s.saved={d:["1"]*48 for d in range(1,9)}
+        s.frames=[]; s.logins=0; s.expire=0; s.badpw=False; s.model="CH180WiFi"; s.prog=[]; s.checks=["WAIT","KO","PROGOK"]; s.send="OK"; s.n=0; s.listfail=False; s.lost=False; s.saved={d:["1"]*48 for d in range(1,9)}
         s.dev=dict(id="7",crono_sn="ABC123",zone="0",name="Salotto",c_mode="1",t_amb="19.6",tset="20.5",tmanw="20.0",tmans="26",jtw="21",jts="25",rh="255",ws="0",relay="1",config=None)
     def days(s): return [{"id":str(d),"uid":f"7-0-{d}","name":f"P{d-1}","day":str(d),"ws":"0","config":json.dumps({"values":v}),"zones_id":"7"} for d,v in s.saved.items()]
     async def post(s, method, url, data):
@@ -34,6 +34,7 @@ class Cloud:
             if "changetocrono" in p: s.n=0
             if "changecheck" in p:
                 c=s.checks[min(s.n,len(s.checks)-1)]; s.n+=1; return r({"status":c})
+            if "changetocrono" in p: return r({"status":s.send,"error":"X1"})
             return r({"status":"OK"})
         f=p.rsplit("/",1)[1]; s.frames.append(f)
         if f[:2]=="0C": s.dev["tmanw"]=str(int(f[2:4],16)+int(f[4:6],16)/10)

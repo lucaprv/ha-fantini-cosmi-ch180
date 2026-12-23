@@ -56,6 +56,14 @@ def temperature_frame(celsius: float, season: int, zone: int) -> str:
     return f"0C{whole:02X}{tenths:02X}0{season}{zone:X}0"
 
 
+def describe_answer(data: Any) -> str:
+    """Riassume una risposta per i messaggi d'errore, senza dati personali."""
+    if not isinstance(data, dict):
+        return f"risposta di tipo {type(data).__name__}"
+    parts = [f"{key}={str(data[key])[:60]}" for key in ("status", "error") if key in data]
+    return ", ".join(parts) or "campi: " + ", ".join(sorted(map(str, data)))[:120]
+
+
 class IntelliclimaClient:
     """Sessione verso il cloud."""
 
@@ -201,26 +209,33 @@ class IntelliclimaClient:
             await self._send(serial, PRE_MODE_FRAME)
             await self._send(serial, mode_frame(mode, season, zone))
 
-    async def _program_call(self, path: str, body: Any = None) -> Any:
-        """Chiamata ai programmi, con un solo rinnovo della sessione."""
+    async def _program_call(
+        self, step: str, path: str, body: Any = None, any_status: bool = False
+    ) -> Any:
+        """Chiamata ai programmi, con un solo rinnovo della sessione.
+
+        Con any_status la risposta è restituita qualunque sia lo stato: durante
+        l'attesa della conferma il cloud usa stati non documentati.
+        """
+        detail = "nessuna risposta"
         async with self._lock:
             for attempt in range(2):
                 if attempt or not self._token:
                     await self._login()
                 try:
                     data = await self._request(path, body)
-                except CloudError:
-                    if attempt:
-                        raise
+                except CloudError as err:
+                    detail = str(err)
                     continue
                 status = data.get("status") if isinstance(data, dict) else None
-                if status in (None, "OK") or str(status).startswith("PROG"):
+                if any_status or status in (None, "OK"):
                     return data
-        raise CloudError("Richiesta sul programma rifiutata")
+                detail = describe_answer(data)
+        raise CloudError(f"{step}: {detail}")
 
     async def read_program(self, dev_id: str, season: int) -> Any:
         """Legge il programma salvato, nella forma restituita dal cloud."""
-        return await self._program_call(f"programs2/list/{dev_id}/{season}")
+        return await self._program_call("lettura", f"programs2/list/{dev_id}/{season}")
 
     async def write_program_day(
         self,
@@ -236,28 +251,34 @@ class IntelliclimaClient:
         frames = day_frames(levels, day, season, zone)
         async with self._program_lock:
             await self._program_call(
+                "invio al termostato",
                 "programs2/changetocrono/",
                 {"serial": serial, "comandi": ",".join(["PROGS", *frames])},
             )
+            last = "nessuna risposta"
             try:
                 async with asyncio.timeout(PROGRAM_TIMEOUT):
                     while True:
                         await asyncio.sleep(PROGRAM_POLL)
-                        answer = json.dumps(
-                            await self._program_call(
-                                f"programs2/changecheck/{quote(serial, safe='')}"
-                            )
+                        data = await self._program_call(
+                            "attesa conferma",
+                            f"programs2/changecheck/{quote(serial, safe='')}",
+                            any_status=True,
                         )
+                        answer = json.dumps(data)
+                        last = describe_answer(data)
                         if "PROGERROR" in answer:
                             raise CloudError("Il termostato ha rifiutato il programma")
                         if "PROGOK" in answer:
                             break
             except TimeoutError:
                 raise CloudError(
-                    "Nessuna conferma dal termostato: controlla il programma nell'app"
+                    "Nessuna conferma dal termostato, che potrebbe comunque aver "
+                    f"ricevuto il programma. Ultima risposta: {last}"
                 ) from None
             # Allinea il programma mostrato dall'app.
             await self._program_call(
+                "aggiornamento dell'app",
                 "programs2/changedaytodb/",
                 {
                     "uid": f"{dev_id}-{season}-{day}",

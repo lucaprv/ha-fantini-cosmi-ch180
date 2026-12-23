@@ -36,9 +36,10 @@ async def test_write(hass, cloud):
     assert result["previous"]["days"]["monday"] == ["00:00-24:00 economy"]
     assert (await run(hass, "get_program"))["days"]["tuesday"][1] == "06:30-08:30 comfort"
     paths = [path for path, _ in cloud.prog]
-    assert paths[:5] == ["programs2/list/7/0", "programs2/changetocrono/", "programs2/changecheck/ABC123", "programs2/changecheck/ABC123", "programs2/changedaytodb/"]
+    assert paths[:6] == ["programs2/list/7/0", "programs2/changetocrono/", *["programs2/changecheck/ABC123"] * 3, "programs2/changedaytodb/"]
+    assert cloud.logins == 1
     assert cloud.prog[1][1] == {"serial": "ABC123", "comandi": "PROGS," + FRAMES}
-    saved = cloud.prog[4][1]
+    saved = cloud.prog[5][1]
     assert saved["uid"] == "7-0-1" and json.loads(saved["profile"]) == [str(v) for v in build_levels(EXAMPLE)]
     assert saved["name"] == "P0"
     assert not cloud.frames
@@ -72,4 +73,19 @@ async def test_app_mismatch_is_reported(hass, cloud):
     cloud.lost = True
     await setup(hass)
     with pytest.raises(HomeAssistantError, match="diverso"):
+        await run(hass, "set_program", days=["monday"], comfort=EXAMPLE)
+
+
+async def test_refused_send_names_step(hass, cloud):
+    cloud.send = "KO"
+    await setup(hass)
+    with pytest.raises(HomeAssistantError, match="invio al termostato: status=KO, error=X1"):
+        await run(hass, "set_program", days=["monday"], comfort=EXAMPLE)
+    assert not [p for p, _ in cloud.prog if "changedaytodb" in p or "changecheck" in p]
+
+
+async def test_timeout_shows_last_answer(hass, cloud):
+    cloud.checks = ["WAIT"]
+    await setup(hass)
+    with pytest.raises(HomeAssistantError, match="status=WAIT"):
         await run(hass, "set_program", days=["monday"], comfort=EXAMPLE)
