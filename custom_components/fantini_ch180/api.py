@@ -24,7 +24,7 @@ from .const import (
     PROGRAM_TIMEOUT,
     SUPPORTED_MODELS,
 )
-from .program import day_frames
+from .program import day_frames, parse_programs
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -230,6 +230,7 @@ class IntelliclimaClient:
         day: int,
         season: int,
         zone: int,
+        name: str,
     ) -> None:
         """Scrive un giorno e attende la conferma del termostato."""
         frames = day_frames(levels, day, season, zone)
@@ -260,7 +261,15 @@ class IntelliclimaClient:
                 "programs2/changedaytodb/",
                 {
                     "uid": f"{dev_id}-{season}-{day}",
-                    "profile": json.dumps(levels, separators=(",", ":")),
-                    "name": "P.1",
+                    # Il cloud conserva i livelli come testo: "1", "2"...
+                    "profile": json.dumps(
+                        [str(level) for level in levels], separators=(",", ":")
+                    ),
+                    "name": name,
                 },
             )
+            saved = parse_programs(await self.read_program(dev_id, season)).get(day)
+            if saved is None or saved["levels"] != levels:
+                raise CloudError(
+                    "Il termostato ha confermato, ma l'app mostra un programma diverso"
+                )

@@ -34,7 +34,7 @@ from .api import (
 )
 from .const import REFRESH_DELAY
 from .entity import Ch180Entity, humidity, to_number
-from .program import DAYS, SEASONS, build_levels, decode_days, describe
+from .program import DAYS, SEASONS, build_levels, decode_days, describe, parse_programs
 
 # Da Home Assistant 2026.11 le temperature usano i nomi native_*.
 NATIVE_NAMES = hasattr(ClimateEntity, "native_current_temperature")
@@ -261,6 +261,11 @@ class Ch180Climate(Ch180Entity, ClimateEntity):
         season_number = self._season_number(season)
         # Senza una copia di quello attuale non si scrive nulla.
         previous = await self.async_get_program(season)
+        current = parse_programs(previous["raw"])
+        if missing := [day for day in days if DAYS[day] not in current]:
+            raise HomeAssistantError(
+                f"Programma attuale non leggibile per: {', '.join(missing)}"
+            )
         written: list[str] = []
         for day in dict.fromkeys(days):
             try:
@@ -271,6 +276,7 @@ class Ch180Climate(Ch180Entity, ClimateEntity):
                     DAYS[day],
                     season_number,
                     self._zone,
+                    current[DAYS[day]]["name"],
                 )
             except CloudError as err:
                 done = ", ".join(written) or "nessuno"

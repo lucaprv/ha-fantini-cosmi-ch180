@@ -33,12 +33,14 @@ async def test_write(hass, cloud):
     await setup(hass)
     result = await run(hass, "set_program", days=["monday", "tuesday"], comfort=EXAMPLE)
     assert result["written"] == ["monday", "tuesday"]
-    assert result["previous"]["days"] == {"monday": ["00:00-24:00 economy"]}
+    assert result["previous"]["days"]["monday"] == ["00:00-24:00 economy"]
+    assert (await run(hass, "get_program"))["days"]["tuesday"][1] == "06:30-08:30 comfort"
     paths = [path for path, _ in cloud.prog]
     assert paths[:5] == ["programs2/list/7/0", "programs2/changetocrono/", "programs2/changecheck/ABC123", "programs2/changecheck/ABC123", "programs2/changedaytodb/"]
     assert cloud.prog[1][1] == {"serial": "ABC123", "comandi": "PROGS," + FRAMES}
     saved = cloud.prog[4][1]
-    assert saved["uid"] == "7-0-1" and json.loads(saved["profile"]) == build_levels(EXAMPLE)
+    assert saved["uid"] == "7-0-1" and json.loads(saved["profile"]) == [str(v) for v in build_levels(EXAMPLE)]
+    assert saved["name"] == "P0"
     assert not cloud.frames
 
 
@@ -64,3 +66,10 @@ async def test_bad_input(hass, cloud):
     with pytest.raises(ServiceValidationError):
         await run(hass, "set_program", days=["monday"], comfort="06:15-08:00")
     assert not cloud.prog
+
+
+async def test_app_mismatch_is_reported(hass, cloud):
+    cloud.lost = True
+    await setup(hass)
+    with pytest.raises(HomeAssistantError, match="diverso"):
+        await run(hass, "set_program", days=["monday"], comfort=EXAMPLE)

@@ -91,28 +91,36 @@ def describe(levels: list[int]) -> list[str]:
     return result
 
 
+def parse_programs(raw: Any) -> dict[int, dict[str, Any]]:
+    """Estrae nome e fasce di ogni giorno dalla risposta del cloud.
+
+    Ogni voce ha "day" (1-8), "name" e "config": '{"values":["1", ...]}'.
+    """
+    programs = raw.get("programs") if isinstance(raw, dict) else None
+    result: dict[int, dict[str, Any]] = {}
+    for item in programs if isinstance(programs, list) else []:
+        try:
+            config = item["config"]
+            if isinstance(config, str):
+                config = json.loads(config)
+            levels = [int(value) for value in config["values"]]
+            day = int(item["day"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if (
+            day in DAYS.values()
+            and len(levels) == SLOTS
+            and all(level in LEVEL_NAMES for level in levels)
+        ):
+            result[day] = {"name": str(item.get("name") or ""), "levels": levels}
+    return result
+
+
 def decode_days(raw: Any) -> dict[str, list[str]]:
-    """Cerca i giorni nella risposta del cloud, la cui forma non è documentata."""
-    found: dict[str, list[str]] = {}
-    names = {number: name for name, number in DAYS.items()}
-
-    def walk(node: Any) -> None:
-        if isinstance(node, list):
-            for item in node:
-                walk(item)
-        elif isinstance(node, dict):
-            profile = node.get("profile")
-            try:
-                if isinstance(profile, str):
-                    profile = json.loads(profile)
-                levels = [int(level) for level in profile]
-                day = names[int(str(node["uid"]).rsplit("-", 1)[1])]
-                if len(levels) == SLOTS:
-                    found[day] = describe(levels)
-            except (KeyError, IndexError, TypeError, ValueError):
-                pass
-            for value in node.values():
-                walk(value)
-
-    walk(raw)
-    return found
+    """Riassume i giorni letti: {"monday": ["00:00-24:00 economy"]}."""
+    programs = parse_programs(raw)
+    return {
+        name: describe(programs[number]["levels"])
+        for name, number in DAYS.items()
+        if number in programs
+    }
