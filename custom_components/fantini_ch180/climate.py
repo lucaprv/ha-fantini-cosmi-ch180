@@ -36,6 +36,9 @@ from .const import REFRESH_DELAY
 from .entity import Ch180Entity, humidity, to_number
 from .program import DAYS, SEASONS, build_levels, decode_days, describe
 
+# Da Home Assistant 2026.11 le temperature usano i nomi native_*.
+NATIVE_NAMES = hasattr(ClimateEntity, "native_current_temperature")
+
 MODE_NAMES = {
     MODE_MANUAL: "manuale",
     MODE_AUTO: "automatico",
@@ -78,7 +81,7 @@ class Ch180Climate(Ch180Entity, ClimateEntity):
     """Cronotermostato CH180WiFi."""
 
     _attr_name = None
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = 5
     _attr_max_temp = 30
     _attr_target_temperature_step = 0.5
@@ -135,7 +138,7 @@ class Ch180Climate(Ch180Entity, ClimateEntity):
         return HVACAction.IDLE if relay == 0 else None
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         return self._number("t_amb")
 
     @property
@@ -147,12 +150,17 @@ class Ch180Climate(Ch180Entity, ClimateEntity):
         return self._number("tmans" if self._season else "tmanw")
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         if self._mode in (MODE_MANUAL, MODE_OFF):
             return self._manual_temperature
         if self._mode == MODE_JOLLY:
             return self._number("jts" if self._season else "jtw")
         return self._number("tset")
+
+    if not NATIVE_NAMES:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+        current_temperature = native_current_temperature
+        target_temperature = native_target_temperature
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:

@@ -4,7 +4,7 @@
 
 **Unofficial** integration for the Fantini Cosmi CH180WiFi programmable thermostat, using the Intelliclima+ cloud.
 
-> **Status:** working on a real CH180WiFi, with values synced both ways between Home Assistant and the Intelliclima+ Android app. Other models are not supported. Automated tests also pass on Home Assistant 2026.2 and 2026.10.
+> **Status:** working on a real CH180WiFi, with values synced both ways between Home Assistant and the Intelliclima+ Android app. Other models are not supported. Automated tests also pass on Home Assistant 2026.2 and 2026.10; setup and commands were also checked on 2026.12.3 with a simulated cloud.
 
 > **Warning:** this is unofficial software that controls a heating system. Read the [disclaimer](#disclaimer) before using it.
 
