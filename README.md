@@ -13,6 +13,7 @@
 - `climate` entity: off, manual (heat or cool depending on the season), auto; target temperature from 5 to 30 °C in 0.5 °C steps.
 - Sensors: temperature, humidity, active setpoint, mode, season, relay, connection, T1/T2/T3, manual and antifreeze temperatures. Only those the thermostat reports a value for are created.
 - Raw sensors, disabled by default: firmware, last contact, alarms, Wi-Fi quality.
+- [Card](#weekly-program-card) to edit the thermostat's own program.
 - Downloadable diagnostics without serial numbers, passwords or Wi-Fi details.
 
 ## Installation
@@ -25,7 +26,47 @@
 
 Then: Settings > Devices & services > Add integration > **Fantini Cosmi CH180WiFi**. Enter your Intelliclima+ **username** (not your email address) and password.
 
-## Weekly program
+## Weekly program card
+
+![Weekly program card](docs/images/card-en.png)
+
+The card shows and edits the program **stored in the thermostat**. It is included in the integration: there is nothing else to download and no resource to add.
+
+### Adding it to a dashboard
+
+1. Install or update the integration to version 0.5.0 or later and restart Home Assistant.
+2. Reload the page with an empty cache (in the app: close and reopen it).
+3. Open the dashboard, tap the pencil, then **Add card**, and search for **CH180WiFi**.
+4. Choose the thermostat and save.
+
+In YAML:
+
+```yaml
+type: custom:ch180-program-card
+entity: climate.ch180wifi
+title: Heating  # optional
+```
+
+### Editing the program
+
+1. Choose **Winter** or **Summer** and tap the day to change.
+2. Choose **Comfort** (T2), **Economy** (T1) or **Antifreeze** (in summer: Off).
+3. Tap or drag across the hours. Each box is half an hour, each row six hours.
+4. To use the same periods on other days, select them under **Save the same periods to**.
+5. Tap **Save to thermostat**, check the list of days and confirm.
+6. Keep the page open: it takes about 30 seconds per day.
+
+Nothing is sent before you confirm. **Undo changes** goes back to the program read from the thermostat.
+
+### Good to know
+
+- The thermostat follows this program only in **auto** mode. If you use the Home Assistant program described below, turn it off: the two conflict.
+- T1 and T2 temperatures are set in the app or on the thermostat.
+- The first time, change a single day and compare it with the display.
+- If an error appears, check the display before trying again: the change may have arrived anyway.
+- If the card is not listed or you see "Custom element doesn't exist", clear the browser or app cache.
+
+## Weekly program run by Home Assistant
 
 `packages/programma_ch180.yaml` contains a weekly program run by Home Assistant. Follow the [guide](docs/weekly-program.md), which also includes the full code and a dashboard card. It does not change the program stored in the thermostat.
 

@@ -13,6 +13,7 @@ Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, t
 - Entità `climate`: spento, manuale (caldo o freddo secondo la stagione), automatico; setpoint da 5 a 30 °C a passi di 0,5 °C.
 - Sensori: temperatura, umidità, setpoint attivo, modalità, stagione, relè, connessione, temperature T1/T2/T3, manuale e antigelo. Vengono creati solo quelli per cui il termostato invia un valore.
 - Sensori grezzi disattivati di base: firmware, ultimo contatto, allarmi, qualità Wi-Fi.
+- [Card](#card-del-programma-settimanale) per modificare il programma interno del termostato.
 - Diagnostica scaricabile senza seriali, password o dati Wi-Fi.
 
 ## Installazione
@@ -25,7 +26,47 @@ Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, t
 
 Poi: Impostazioni > Dispositivi e servizi > Aggiungi integrazione > **Fantini Cosmi CH180WiFi**. Inserisci il **nome utente** (non l'email) e la password di Intelliclima+.
 
-## Programma settimanale
+## Card del programma settimanale
+
+![Card del programma settimanale](docs/images/card-it.png)
+
+La card mostra e modifica il programma **salvato nel termostato**. È inclusa nell'integrazione: non serve scaricarla a parte né aggiungere risorse.
+
+### Aggiungerla alla dashboard
+
+1. Installa o aggiorna l'integrazione alla versione 0.5.0 o successiva e riavvia Home Assistant.
+2. Ricarica la pagina svuotando la cache (nell'app: chiudila e riaprila).
+3. Apri la dashboard, tocca la matita, poi **Aggiungi scheda**, e cerca **CH180WiFi**.
+4. Scegli il termostato e salva.
+
+In YAML:
+
+```yaml
+type: custom:ch180-program-card
+entity: climate.ch180wifi
+title: Riscaldamento  # facoltativo
+```
+
+### Modificare il programma
+
+1. Scegli **Inverno** o **Estate** e tocca il giorno da cambiare.
+2. Scegli **Comfort** (T2), **Economy** (T1) o **Antigelo** (in estate: Spento).
+3. Tocca o trascina sulle ore. Ogni riquadro vale mezz'ora, ogni riga sei ore.
+4. Per usare le stesse fasce in altri giorni, selezionali sotto **Salva le stesse fasce anche in**.
+5. Tocca **Salva nel termostato**, controlla l'elenco dei giorni e conferma.
+6. Lascia aperta la pagina: servono circa 30 secondi per giorno.
+
+Nulla viene inviato prima della conferma. **Annulla modifiche** torna al programma letto dal termostato.
+
+### Da sapere
+
+- Il termostato segue questo programma solo in **automatico**. Se usi il programma di Home Assistant descritto sotto, spegnilo: i due si contrastano.
+- Le temperature T1 e T2 si cambiano dall'app o dal termostato.
+- La prima volta modifica un solo giorno e confrontalo con il display.
+- Se compare un errore, controlla il display prima di riprovare: la modifica potrebbe essere arrivata comunque.
+- Se la card non compare nell'elenco o dà "Custom element doesn't exist", svuota la cache del browser o dell'app.
+
+## Programma settimanale gestito da Home Assistant
 
 `packages/programma_ch180.yaml` contiene un programma settimanale gestito da Home Assistant. Segui la [guida](docs/programma-settimanale.md), che contiene anche il codice completo e una scheda per la dashboard. Non modifica il programma salvato nel termostato.
 

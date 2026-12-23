@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (non ancora pubblicata / unreleased)
+
+- IT: card per vedere e modificare il programma interno dalla dashboard, inclusa nell'integrazione.
+- EN: dashboard card to view and edit the thermostat's own program, included in the integration.
+
 ## 0.4.3
 
 - IT: lettura e scrittura del programma settimanale interno (sperimentale); nomi `native_*` per le temperature, senza avvisi da Home Assistant 2026.11 in poi.

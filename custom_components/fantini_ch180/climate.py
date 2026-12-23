@@ -244,7 +244,13 @@ class Ch180Climate(Ch180Entity, ClimateEntity):
             )
         except CloudError as err:
             raise HomeAssistantError(f"Lettura non riuscita: {err}") from err
-        return {"days": decode_days(raw), "raw": raw}
+        levels = {
+            day: program["levels"]
+            for number, program in parse_programs(raw).items()
+            for day, value in DAYS.items()
+            if value == number
+        }
+        return {"days": decode_days(raw), "levels": levels, "raw": raw}
 
     async def async_set_program(
         self,
