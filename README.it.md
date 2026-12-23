@@ -16,6 +16,15 @@ Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, t
 - [Card](#card-del-programma-settimanale) per modificare il programma interno del termostato.
 - Diagnostica scaricabile senza seriali, password o dati Wi-Fi.
 
+## Requisiti
+
+**Serve un account Intelliclima+: senza registrazione l'integrazione non funziona**, perché legge e comanda il termostato tramite il cloud di Fantini Cosmi. Prima di installarla:
+
+1. Scarica l'app **Intelliclima+** e registrati.
+2. Collega il CH180WiFi alla rete Wi-Fi e aggiungilo a una casa nell'app.
+3. Verifica di riuscire a comandarlo dall'app.
+4. Tieni a portata di mano **nome utente** (non l'email) e password: sono quelli da inserire in Home Assistant.
+
 ## Installazione
 
 **Marketplace (Home Assistant 2026.11 o successivo):**

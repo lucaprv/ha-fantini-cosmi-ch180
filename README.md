@@ -16,6 +16,15 @@
 - [Card](#weekly-program-card) to edit the thermostat's own program.
 - Downloadable diagnostics without serial numbers, passwords or Wi-Fi details.
 
+## Requirements
+
+**You need an Intelliclima+ account: the integration does not work without registering**, because it reads and controls the thermostat through the Fantini Cosmi cloud. Before installing it:
+
+1. Download the **Intelliclima+** app and register.
+2. Connect the CH180WiFi to your Wi-Fi network and add it to a home in the app.
+3. Check that you can control it from the app.
+4. Have your **username** (not your email address) and password ready: you will enter them in Home Assistant.
+
 ## Installation
 
 **Marketplace (Home Assistant 2026.11 or later):**
