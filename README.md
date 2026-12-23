@@ -31,7 +31,7 @@ Then: Settings > Devices & services > Add integration > **Fantini Cosmi CH180WiF
 
 ### The thermostat's own program (experimental)
 
-The `get_program` and `set_program` actions read and rewrite the program stored in the CH180WiFi. **This project has not tested writing on a real thermostat yet.** First read the current program and keep the result:
+The `get_program` and `set_program` actions read and rewrite the program stored in the CH180WiFi. Tested on a real CH180WiFi by changing a single day of the winter program, with display and app in agreement. **Not tested yet:** summer program, several days at once, holiday profile and antifreeze periods. First read the current program and keep the result:
 
 ```yaml
 action: fantini_ch180.get_program
@@ -51,7 +51,7 @@ data:
   comfort: "06:30-08:30, 17:00-22:30"
 ```
 
-Times are in half-hour steps; everything outside the given periods is economy (T1). It takes about 30 seconds per day. To use the built-in program, the thermostat must be in auto mode and the Home Assistant program turned off.
+Times are in half-hour steps; everything outside the given periods is economy (T1). It takes about 30 seconds per day (90 at most); the integration then reads the program back and reports an error if it doesn't match. After an error, check the display: the thermostat may have received the change anyway. To use the built-in program, the thermostat must be in auto mode and the Home Assistant program turned off.
 
 ## Limitations
 

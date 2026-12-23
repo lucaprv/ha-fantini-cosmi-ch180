@@ -31,7 +31,7 @@ Poi: Impostazioni > Dispositivi e servizi > Aggiungi integrazione > **Fantini Co
 
 ### Programma interno del termostato (sperimentale)
 
-Le azioni `get_program` e `set_program` leggono e riscrivono il programma salvato nel CH180WiFi. **La scrittura non è ancora stata provata su un termostato reale da questo progetto.** Prima leggi il programma attuale e conserva il risultato:
+Le azioni `get_program` e `set_program` leggono e riscrivono il programma salvato nel CH180WiFi. Provato su un CH180WiFi reale modificando un singolo giorno del programma invernale, con display e app allineati. **Non ancora provati:** programma estivo, più giorni insieme, profilo vacanza e fasce antigelo. Prima leggi il programma attuale e conserva il risultato:
 
 ```yaml
 action: fantini_ch180.get_program
@@ -51,7 +51,7 @@ data:
   comfort: "06:30-08:30, 17:00-22:30"
 ```
 
-Gli orari vanno a passi di mezz'ora; fuori dai periodi indicati vale economy (T1). Servono circa 30 secondi per giorno. Per usare il programma interno il termostato deve essere in automatico e il programma di Home Assistant spento.
+Gli orari vanno a passi di mezz'ora; fuori dai periodi indicati vale economy (T1). Servono circa 30 secondi per giorno (al massimo 90 di attesa); al termine il componente rilegge il programma e segnala un errore se non coincide. Dopo un errore controlla il display: il termostato potrebbe aver ricevuto comunque la modifica. Per usare il programma interno il termostato deve essere in automatico e il programma di Home Assistant spento.
 
 ## Limiti
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.3 (non ancora pubblicata / unreleased)
+## 0.4.3
 
 - IT: lettura e scrittura del programma settimanale interno (sperimentale); nomi `native_*` per le temperature, senza avvisi da Home Assistant 2026.11 in poi.
 - EN: read and write the thermostat's own weekly program (experimental); `native_*` temperature names, no more warnings from Home Assistant 2026.11 onwards.
