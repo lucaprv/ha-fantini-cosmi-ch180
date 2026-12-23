@@ -34,10 +34,11 @@ The card shows and edits the program **stored in the thermostat**. It is include
 
 ### Adding it to a dashboard
 
-1. Install or update the integration to version 0.5.0 or later and restart Home Assistant.
+1. Install or update the integration to version 0.5.1 or later and restart Home Assistant.
 2. Reload the page with an empty cache (in the app: close and reopen it).
-3. Open the dashboard, tap the pencil, then **Add card**, and search for **CH180WiFi**.
-4. Choose the thermostat and save.
+3. Open the dashboard, tap the pencil, then **Add card**.
+4. Open **By card** and search for **CH180**. Or, in **By entity**, choose the thermostat: the card is among the suggestions.
+5. Check the selected thermostat and save.
 
 In YAML:
 

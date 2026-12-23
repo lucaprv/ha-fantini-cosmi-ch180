@@ -450,6 +450,12 @@
       name: "CH180WiFi – Programma settimanale / Weekly program",
       description: "Legge e modifica il programma del termostato. Reads and edits the thermostat's own program.",
       documentationURL: "https://github.com/lucaprv/ha-fantini-cosmi-ch180",
+      // Propone la card in "Per entità" quando si sceglie il termostato.
+      getEntitySuggestion: (hass, entity) => {
+        const entry = (hass.entities || {})[entity];
+        if (!entry || entry.platform !== "fantini_ch180" || !entity.startsWith("climate.")) return null;
+        return { config: { type: "custom:ch180-program-card", entity } };
+      },
     });
   }
 })();

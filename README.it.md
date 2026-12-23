@@ -34,10 +34,11 @@ La card mostra e modifica il programma **salvato nel termostato**. È inclusa ne
 
 ### Aggiungerla alla dashboard
 
-1. Installa o aggiorna l'integrazione alla versione 0.5.0 o successiva e riavvia Home Assistant.
+1. Installa o aggiorna l'integrazione alla versione 0.5.1 o successiva e riavvia Home Assistant.
 2. Ricarica la pagina svuotando la cache (nell'app: chiudila e riaprila).
-3. Apri la dashboard, tocca la matita, poi **Aggiungi scheda**, e cerca **CH180WiFi**.
-4. Scegli il termostato e salva.
+3. Apri la dashboard, tocca la matita, poi **Aggiungi scheda**.
+4. Apri **Per scheda** e cerca **CH180**. In alternativa, in **Per entità** scegli il termostato: la card è tra i suggerimenti.
+5. Controlla il termostato selezionato e salva.
 
 In YAML:
 
