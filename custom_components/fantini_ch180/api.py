@@ -17,7 +17,14 @@ import uuid
 import aiohttp
 from yarl import URL
 
-from .const import API_URL, COMMAND_DELAY, SUPPORTED_MODELS
+from .const import (
+    API_URL,
+    COMMAND_DELAY,
+    PROGRAM_POLL,
+    PROGRAM_TIMEOUT,
+    SUPPORTED_MODELS,
+)
+from .program import day_frames
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,8 +69,9 @@ class IntelliclimaClient:
         self._user_id = ""
         self._ids: list[str] = []
         self._lock = asyncio.Lock()
+        self._program_lock = asyncio.Lock()
 
-    async def _post(self, path: str, body: Any = None, auth: bool = True) -> dict:
+    async def _request(self, path: str, body: Any = None, auth: bool = True) -> Any:
         headers = {}
         if auth:
             headers = {
@@ -79,10 +87,13 @@ class IntelliclimaClient:
                     if resp.status in (401, 403):
                         raise CloudError("Sessione rifiutata")
                     resp.raise_for_status()
-                    data = json.loads(await resp.text())
+                    return json.loads(await resp.text())
         except (aiohttp.ClientError, TimeoutError, ValueError) as err:
             # Il percorso di login contiene l'hash della password: non esporlo.
             raise CloudError(f"Cloud non raggiungibile ({type(err).__name__})") from None
+
+    async def _post(self, path: str, body: Any = None, auth: bool = True) -> dict:
+        data = await self._request(path, body, auth)
         if not isinstance(data, dict):
             raise CloudError("Risposta inattesa")
         return data
@@ -189,3 +200,67 @@ class IntelliclimaClient:
         async with self._lock:
             await self._send(serial, PRE_MODE_FRAME)
             await self._send(serial, mode_frame(mode, season, zone))
+
+    async def _program_call(self, path: str, body: Any = None) -> Any:
+        """Chiamata ai programmi, con un solo rinnovo della sessione."""
+        async with self._lock:
+            for attempt in range(2):
+                if attempt or not self._token:
+                    await self._login()
+                try:
+                    data = await self._request(path, body)
+                except CloudError:
+                    if attempt:
+                        raise
+                    continue
+                status = data.get("status") if isinstance(data, dict) else None
+                if status in (None, "OK") or str(status).startswith("PROG"):
+                    return data
+        raise CloudError("Richiesta sul programma rifiutata")
+
+    async def read_program(self, dev_id: str, season: int) -> Any:
+        """Legge il programma salvato, nella forma restituita dal cloud."""
+        return await self._program_call(f"programs2/list/{dev_id}/{season}")
+
+    async def write_program_day(
+        self,
+        serial: str,
+        dev_id: str,
+        levels: list[int],
+        day: int,
+        season: int,
+        zone: int,
+    ) -> None:
+        """Scrive un giorno e attende la conferma del termostato."""
+        frames = day_frames(levels, day, season, zone)
+        async with self._program_lock:
+            await self._program_call(
+                "programs2/changetocrono/",
+                {"serial": serial, "comandi": ",".join(["PROGS", *frames])},
+            )
+            try:
+                async with asyncio.timeout(PROGRAM_TIMEOUT):
+                    while True:
+                        await asyncio.sleep(PROGRAM_POLL)
+                        answer = json.dumps(
+                            await self._program_call(
+                                f"programs2/changecheck/{quote(serial, safe='')}"
+                            )
+                        )
+                        if "PROGERROR" in answer:
+                            raise CloudError("Il termostato ha rifiutato il programma")
+                        if "PROGOK" in answer:
+                            break
+            except TimeoutError:
+                raise CloudError(
+                    "Nessuna conferma dal termostato: controlla il programma nell'app"
+                ) from None
+            # Allinea il programma mostrato dall'app.
+            await self._program_call(
+                "programs2/changedaytodb/",
+                {
+                    "uid": f"{dev_id}-{season}-{day}",
+                    "profile": json.dumps(levels, separators=(",", ":")),
+                    "name": "P.1",
+                },
+            )

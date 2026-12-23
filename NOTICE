@@ -3,3 +3,6 @@ Fantini Cosmi CH180WiFi per Home Assistant
 Il protocollo del CH180WiFi (comandi e campi del cloud) deriva da
 homebridge-intelliclima, https://github.com/ruizmarc/homebridge-intelliclima,
 licenza Apache-2.0, riscritto e modificato in Python per Home Assistant.
+
+Il formato del programma settimanale è stato documentato da mrc-labs:
+https://github.com/ruizmarc/homebridge-intelliclima/issues/4

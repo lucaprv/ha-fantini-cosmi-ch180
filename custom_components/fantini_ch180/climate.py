@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+import voluptuous as vol
+
 from homeassistant.components.climate import (
     ATTR_HVAC_MODE,
     ClimateEntity,
@@ -14,9 +16,13 @@ from homeassistant.components.climate import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.entity_platform import (
+    AddEntitiesCallback,
+    async_get_current_platform,
+)
 
 from .api import (
     MODE_AUTO,
@@ -28,6 +34,7 @@ from .api import (
 )
 from .const import REFRESH_DELAY
 from .entity import Ch180Entity, humidity, to_number
+from .program import DAYS, SEASONS, build_levels, decode_days, describe
 
 MODE_NAMES = {
     MODE_MANUAL: "manuale",
@@ -44,6 +51,27 @@ async def async_setup_entry(
     """Crea un'entità per ogni termostato."""
     coordinator = entry.runtime_data
     async_add_entities(Ch180Climate(coordinator, serial) for serial in coordinator.data)
+
+    platform = async_get_current_platform()
+    platform.async_register_entity_service(
+        "get_program",
+        {vol.Optional("season"): vol.In(SEASONS)},
+        "async_get_program",
+        supports_response=SupportsResponse.ONLY,
+    )
+    platform.async_register_entity_service(
+        "set_program",
+        {
+            vol.Required("days"): vol.All(
+                cv.ensure_list, [vol.In(DAYS)], vol.Length(min=1)
+            ),
+            vol.Required("comfort"): cv.string,
+            vol.Optional("antifreeze", default=""): cv.string,
+            vol.Optional("season"): vol.In(SEASONS),
+        },
+        "async_set_program",
+        supports_response=SupportsResponse.OPTIONAL,
+    )
 
 
 class Ch180Climate(Ch180Entity, ClimateEntity):
@@ -189,3 +217,57 @@ class Ch180Climate(Ch180Entity, ClimateEntity):
                 "Termostato spento: accendilo prima di cambiare temperatura"
             )
         await self._set_manual(kwargs[ATTR_TEMPERATURE])
+
+    def _season_number(self, season: str | None) -> int:
+        return self._season if season is None else SEASONS[season]
+
+    @property
+    def _device_id(self) -> str:
+        dev_id = str(self._device.get("id") or "")
+        if not dev_id:
+            raise HomeAssistantError("Identificativo del termostato non disponibile")
+        return dev_id
+
+    async def async_get_program(self, season: str | None = None) -> dict[str, Any]:
+        """Restituisce il programma salvato nel termostato."""
+        try:
+            raw = await self.coordinator.client.read_program(
+                self._device_id, self._season_number(season)
+            )
+        except CloudError as err:
+            raise HomeAssistantError(f"Lettura non riuscita: {err}") from err
+        return {"days": decode_days(raw), "raw": raw}
+
+    async def async_set_program(
+        self,
+        days: list[str],
+        comfort: str,
+        antifreeze: str = "",
+        season: str | None = None,
+    ) -> dict[str, Any]:
+        """Riscrive i giorni indicati nel programma del termostato."""
+        try:
+            levels = build_levels(comfort, antifreeze)
+        except ValueError as err:
+            raise ServiceValidationError(f"Programma non valido: {err}") from err
+        season_number = self._season_number(season)
+        # Senza una copia di quello attuale non si scrive nulla.
+        previous = await self.async_get_program(season)
+        written: list[str] = []
+        for day in dict.fromkeys(days):
+            try:
+                await self.coordinator.client.write_program_day(
+                    self._serial,
+                    self._device_id,
+                    levels,
+                    DAYS[day],
+                    season_number,
+                    self._zone,
+                )
+            except CloudError as err:
+                done = ", ".join(written) or "nessuno"
+                raise HomeAssistantError(
+                    f"Programma non completato su {day}: {err}. Giorni scritti: {done}"
+                ) from err
+            written.append(day)
+        return {"written": written, "program": describe(levels), "previous": previous}

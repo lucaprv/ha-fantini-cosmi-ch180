@@ -8,11 +8,11 @@ D="fantini_ch180"; CRED={"username":"mario rossi","password":"x"}
 
 @pytest.fixture(autouse=True)
 def _en(enable_custom_integrations):
-    with patch.object(api,"COMMAND_DELAY",0), patch("custom_components.fantini_ch180.climate.REFRESH_DELAY",0): yield
+    with patch.object(api,"COMMAND_DELAY",0), patch.object(api,"PROGRAM_POLL",0), patch.object(api,"PROGRAM_TIMEOUT",0.3), patch("custom_components.fantini_ch180.climate.REFRESH_DELAY",0): yield
 
 class Cloud:
     def __init__(s):
-        s.frames=[]; s.logins=0; s.expire=0; s.badpw=False; s.model="CH180WiFi"
+        s.frames=[]; s.logins=0; s.expire=0; s.badpw=False; s.model="CH180WiFi"; s.prog=[]; s.checks=["WAIT","PROGOK"]; s.n=0; s.listfail=False
         s.dev=dict(id="7",crono_sn="ABC123",zone="0",name="Salotto",c_mode="1",t_amb="19.6",tset="20.5",tmanw="20.0",tmans="26",jtw="21",jts="25",rh="255",ws="0",relay="1",config=None)
     async def post(s, method, url, data):
         from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMockResponse as R
@@ -25,6 +25,14 @@ class Cloud:
         if p.startswith("casa/"): return r({"status":"OK","houses":{"1":[{"id":"7"},{"id":"-1"}]}})
         if s.expire: s.expire-=1; return r({"status":"NO_AUTH"})
         if p.startswith("sync/"): return r({"status":"OK","data":[{**s.dev,"model":json.dumps({"modello":s.model})}]})
+        if p.startswith("programs2/"):
+            s.prog.append((p,data))
+            if "list/" in p:
+                return r({"status":"KO"} if s.listfail else [{"uid":"7-0-1","profile":json.dumps([1]*48)}])
+            if "changetocrono" in p: s.n=0
+            if "changecheck" in p:
+                c=s.checks[min(s.n,len(s.checks)-1)]; s.n+=1; return r({"status":c})
+            return r({"status":"OK"})
         f=p.rsplit("/",1)[1]; s.frames.append(f)
         if f[:2]=="0C": s.dev["tmanw"]=str(int(f[2:4],16)+int(f[4:6],16)/10)
         if f[:2]=="1B": s.dev["c_mode"]=f[3]

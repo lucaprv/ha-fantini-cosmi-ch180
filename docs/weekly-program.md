@@ -2,7 +2,7 @@
 
 **English** | [Italiano](programma-settimanale.md)
 
-Home Assistant runs the program and sends the thermostat the right temperature at every time block change. **It does not change the program stored in the CH180WiFi**: the command to rewrite it is not known yet.
+Home Assistant runs the program and sends the thermostat the right temperature at every time block change. **It does not change the program stored in the CH180WiFi**. For that, see the experimental actions in the [README](../README.md#the-thermostats-own-program-experimental).
 
 Entity names and labels in the code are in Italian. You can translate the `name:` and `alias:` values, but keep the entity IDs unless you change them everywhere.
 

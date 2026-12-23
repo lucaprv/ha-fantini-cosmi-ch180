@@ -27,12 +27,37 @@ Then: Settings > Devices & services > Add integration > **Fantini Cosmi CH180WiF
 
 `packages/programma_ch180.yaml` contains a weekly program run by Home Assistant. Follow the [guide](docs/weekly-program.md), which also includes the full code and a dashboard card. It does not change the program stored in the thermostat.
 
+### The thermostat's own program (experimental)
+
+The `get_program` and `set_program` actions read and rewrite the program stored in the CH180WiFi. **This project has not tested writing on a real thermostat yet.** First read the current program and keep the result:
+
+```yaml
+action: fantini_ch180.get_program
+target:
+  entity_id: climate.ch180wifi
+data: {}
+```
+
+Then change a single day and compare it with the app:
+
+```yaml
+action: fantini_ch180.set_program
+target:
+  entity_id: climate.ch180wifi
+data:
+  days: [monday]
+  comfort: "06:30-08:30, 17:00-22:30"
+```
+
+Times are in half-hour steps; everything outside the given periods is economy (T1). It takes about 30 seconds per day. To use the built-in program, the thermostat must be in auto mode and the Home Assistant program turned off.
+
 ## Limitations
 
 - Requires Internet access and the manufacturer's cloud. The API is undocumented and may change.
 - The state is updated every 60 seconds.
 - Changing the temperature in auto mode switches the thermostat to manual.
-- The season and the built-in program can only be changed from the app or the thermostat.
+- The season can only be changed from the app or the thermostat.
+- According to another user, the manufacturer plans updates that may break third-party integrations.
 
 Never post your credentials in issues.
 
@@ -48,6 +73,8 @@ Never post your credentials in issues.
 Sections 7 and 8 of the Apache-2.0 licence (disclaimer of warranty and limitation of liability) also apply.
 
 ## Credits and licence
+
+Weekly program format documented by [mrc-labs](https://github.com/ruizmarc/homebridge-intelliclima/issues/4).
 
 Protocol derived from [ruizmarc/homebridge-intelliclima](https://github.com/ruizmarc/homebridge-intelliclima) (Apache-2.0). Licence: Apache-2.0, see `LICENSE` and `NOTICE`.
 

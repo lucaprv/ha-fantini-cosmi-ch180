@@ -27,12 +27,37 @@ Poi: Impostazioni > Dispositivi e servizi > Aggiungi integrazione > **Fantini Co
 
 `packages/programma_ch180.yaml` contiene un programma settimanale gestito da Home Assistant. Segui la [guida](docs/programma-settimanale.md), che contiene anche il codice completo e una scheda per la dashboard. Non modifica il programma salvato nel termostato.
 
+### Programma interno del termostato (sperimentale)
+
+Le azioni `get_program` e `set_program` leggono e riscrivono il programma salvato nel CH180WiFi. **La scrittura non è ancora stata provata su un termostato reale da questo progetto.** Prima leggi il programma attuale e conserva il risultato:
+
+```yaml
+action: fantini_ch180.get_program
+target:
+  entity_id: climate.ch180wifi
+data: {}
+```
+
+Poi modifica un solo giorno e confrontalo con l'app:
+
+```yaml
+action: fantini_ch180.set_program
+target:
+  entity_id: climate.ch180wifi
+data:
+  days: [monday]
+  comfort: "06:30-08:30, 17:00-22:30"
+```
+
+Gli orari vanno a passi di mezz'ora; fuori dai periodi indicati vale economy (T1). Servono circa 30 secondi per giorno. Per usare il programma interno il termostato deve essere in automatico e il programma di Home Assistant spento.
+
 ## Limiti
 
 - Servono Internet e il cloud del produttore. Le API non sono documentate e possono cambiare.
 - Lo stato si aggiorna ogni 60 secondi.
 - Cambiare temperatura in automatico porta il termostato in manuale.
-- La stagione e il programma interno si modificano solo dall'app o dal termostato.
+- La stagione si cambia solo dall'app o dal termostato.
+- Secondo quanto riferito da un altro utente, il produttore prevede aggiornamenti che potrebbero interrompere le integrazioni di terze parti.
 
 Non pubblicare credenziali nelle segnalazioni.
 
@@ -48,6 +73,8 @@ Non pubblicare credenziali nelle segnalazioni.
 Valgono inoltre le sezioni 7 e 8 della licenza Apache-2.0 (esclusione di garanzia e limitazione di responsabilità).
 
 ## Crediti e licenza
+
+Formato del programma settimanale documentato da [mrc-labs](https://github.com/ruizmarc/homebridge-intelliclima/issues/4).
 
 Protocollo ricavato da [ruizmarc/homebridge-intelliclima](https://github.com/ruizmarc/homebridge-intelliclima) (Apache-2.0). Licenza: Apache-2.0, vedi `LICENSE` e `NOTICE`.
 

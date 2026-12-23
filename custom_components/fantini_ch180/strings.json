@@ -103,5 +103,59 @@
         "name": "Connection"
       }
     }
+  },
+  "services": {
+    "get_program": {
+      "name": "Read program",
+      "description": "Reads the weekly program stored in the thermostat.",
+      "fields": {
+        "season": {
+          "name": "Season",
+          "description": "Defaults to the current one."
+        }
+      }
+    },
+    "set_program": {
+      "name": "Write program",
+      "description": "Rewrites the selected days in the thermostat's program. Takes about 30 seconds per day.",
+      "fields": {
+        "days": {
+          "name": "Days",
+          "description": "Days to rewrite, all with the same periods."
+        },
+        "comfort": {
+          "name": "Comfort",
+          "description": "T2 periods, separated by commas, in half-hour steps. Everything else is economy (T1)."
+        },
+        "antifreeze": {
+          "name": "Antifreeze",
+          "description": "Antifreeze periods (off in summer)."
+        },
+        "season": {
+          "name": "Season",
+          "description": "Defaults to the current one."
+        }
+      }
+    }
+  },
+  "selector": {
+    "day": {
+      "options": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday",
+        "holiday": "Holiday"
+      }
+    },
+    "season": {
+      "options": {
+        "winter": "Winter",
+        "summer": "Summer"
+      }
+    }
   }
 }

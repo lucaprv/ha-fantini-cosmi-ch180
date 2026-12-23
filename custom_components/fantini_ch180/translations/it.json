@@ -103,5 +103,59 @@
         "name": "Connessione"
       }
     }
+  },
+  "services": {
+    "get_program": {
+      "name": "Leggi programma",
+      "description": "Legge il programma settimanale salvato nel termostato.",
+      "fields": {
+        "season": {
+          "name": "Stagione",
+          "description": "Se omessa vale quella attuale."
+        }
+      }
+    },
+    "set_program": {
+      "name": "Scrivi programma",
+      "description": "Riscrive i giorni scelti nel programma del termostato. Richiede circa 30 secondi per giorno.",
+      "fields": {
+        "days": {
+          "name": "Giorni",
+          "description": "Giorni da riscrivere, tutti con le stesse fasce."
+        },
+        "comfort": {
+          "name": "Comfort",
+          "description": "Periodi in T2, separati da virgola, a passi di mezz'ora. Il resto è economy (T1)."
+        },
+        "antifreeze": {
+          "name": "Antigelo",
+          "description": "Periodi in antigelo (spento in estate)."
+        },
+        "season": {
+          "name": "Stagione",
+          "description": "Se omessa vale quella attuale."
+        }
+      }
+    }
+  },
+  "selector": {
+    "day": {
+      "options": {
+        "monday": "Lunedì",
+        "tuesday": "Martedì",
+        "wednesday": "Mercoledì",
+        "thursday": "Giovedì",
+        "friday": "Venerdì",
+        "saturday": "Sabato",
+        "sunday": "Domenica",
+        "holiday": "Vacanza"
+      }
+    },
+    "season": {
+      "options": {
+        "winter": "Inverno",
+        "summer": "Estate"
+      }
+    }
   }
 }

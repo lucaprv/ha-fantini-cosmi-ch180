@@ -2,7 +2,7 @@
 
 [English](weekly-program.md) | **Italiano**
 
-Il programma è gestito da Home Assistant, che invia al termostato la temperatura giusta a ogni cambio di fascia. **Non modifica il programma salvato nel CH180WiFi**: il comando per riscriverlo non è ancora noto.
+Il programma è gestito da Home Assistant, che invia al termostato la temperatura giusta a ogni cambio di fascia. **Non modifica il programma salvato nel CH180WiFi**. Per quello vedi le azioni sperimentali nel [README](../README.it.md#programma-interno-del-termostato-sperimentale).
 
 ## Come funziona
 

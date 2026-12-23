@@ -1,0 +1,47 @@
+get_program:
+  target:
+    entity:
+      integration: fantini_ch180
+      domain: climate
+  fields:
+    season:
+      selector:
+        select:
+          translation_key: season
+          options: [winter, summer]
+
+set_program:
+  target:
+    entity:
+      integration: fantini_ch180
+      domain: climate
+  fields:
+    days:
+      required: true
+      selector:
+        select:
+          multiple: true
+          translation_key: day
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+            - holiday
+    comfort:
+      required: true
+      example: "06:30-08:30, 17:00-22:30"
+      selector:
+        text:
+    antifreeze:
+      example: "00:00-05:00"
+      selector:
+        text:
+    season:
+      selector:
+        select:
+          translation_key: season
+          options: [winter, summer]
