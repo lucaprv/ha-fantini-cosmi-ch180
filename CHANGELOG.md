@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.1 (non ancora pubblicata / unreleased)
+## 0.5.1
 
 - IT: card per vedere e modificare il programma interno dalla dashboard, inclusa nell'integrazione.
 - EN: dashboard card to view and edit the thermostat's own program, included in the integration.
