@@ -19,6 +19,8 @@
 
 **HACS:** ⋮ menu > Custom repositories > add `https://github.com/lucaprv/ha-fantini-cosmi-ch180`, category Integration, then download it and restart Home Assistant.
 
+**Previous versions:** open the integration in HACS, ⋮ menu > Redownload, then choose the version and restart Home Assistant. See the [changelog](CHANGELOG.md) for what changed in each one.
+
 **Manual:** copy `custom_components/fantini_ch180` to `/config/custom_components/` and restart.
 
 Then: Settings > Devices & services > Add integration > **Fantini Cosmi CH180WiFi**. Enter your Intelliclima+ **username** (not your email address) and password.

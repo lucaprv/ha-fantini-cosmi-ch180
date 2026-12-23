@@ -1,5 +1,6 @@
 {
   "name": "Fantini Cosmi CH180WiFi",
   "country": ["IT"],
-  "homeassistant": "2026.2.0"
+  "homeassistant": "2026.2.0",
+  "hide_default_branch": true
 }

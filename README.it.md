@@ -19,6 +19,8 @@ Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, t
 
 **HACS:** menu ⋮ > Repository personalizzati > aggiungi `https://github.com/lucaprv/ha-fantini-cosmi-ch180`, categoria Integrazione, poi scarica e riavvia Home Assistant.
 
+**Versioni precedenti:** in HACS apri l'integrazione, menu ⋮ > Scarica di nuovo, poi scegli la versione e riavvia Home Assistant. Le novità di ogni versione sono nel [changelog](CHANGELOG.md).
+
 **Manuale:** copia `custom_components/fantini_ch180` in `/config/custom_components/` e riavvia.
 
 Poi: Impostazioni > Dispositivi e servizi > Aggiungi integrazione > **Fantini Cosmi CH180WiFi**. Inserisci il **nome utente** (non l'email) e la password di Intelliclima+.
