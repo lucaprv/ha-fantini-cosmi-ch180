@@ -120,6 +120,10 @@ Gli orari vanno a passi di mezz'ora; fuori dai periodi indicati vale economy (T1
 
 Non pubblicare credenziali nelle segnalazioni.
 
+## App Android
+
+[Termo CH180](android/README.it.md) è l'app non ufficiale di questo progetto: controlla il termostato con l'account Intelliclima+ o tramite Home Assistant, e modifica il programma settimanale. È alla prima versione.
+
 ## Disclaimer
 
 - Il software è fornito **"così com'è", senza garanzie** di alcun tipo, esplicite o implicite. Lo usi a tuo rischio.

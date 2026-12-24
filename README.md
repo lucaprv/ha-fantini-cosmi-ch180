@@ -120,6 +120,10 @@ Times are in half-hour steps; everything outside the given periods is economy (T
 
 Never post your credentials in issues.
 
+## Android app
+
+[Termo CH180](android/README.md) is this project's unofficial app: it controls the thermostat with an Intelliclima+ account or through Home Assistant, and edits the weekly program. It is a first version.
+
 ## Disclaimer
 
 - The software is provided **"as is", without warranties** of any kind, express or implied. Use it at your own risk.

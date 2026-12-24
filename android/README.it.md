@@ -1,0 +1,60 @@
+# Termo CH180 per Android
+
+[English](README.md) | **Italiano**
+
+App **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi. Funziona da sola con l'account Intelliclima+ oppure tramite Home Assistant.
+
+![Schermate dell'app in modalità demo](../docs/images/app-it.png)
+
+## Funzioni
+
+- **Accesso** con account Intelliclima+, con Home Assistant o con entrambi, passando dall'uno all'altro. C'è anche una demo senza account.
+- **Casa:** temperatura attuale e impostata, stato del riscaldamento, umidità; modalità spento, manuale e automatico.
+- **Programma settimanale:** lettura e modifica del programma salvato nel termostato, per inverno, estate e vacanza.
+- **Impostazioni:** tema, lingua (italiano e inglese), frequenza di aggiornamento, schermo sempre acceso, conferma prima di spegnere.
+- **Guida, disclaimer, privacy, crediti e diagnostica** senza dati personali.
+- Adatta a telefoni e tablet.
+
+## Requisiti
+
+- Android 8 o successivo, con *Android System WebView* aggiornato dal Play Store.
+- Un CH180WiFi già aggiunto nell'app ufficiale Intelliclima+.
+- Per Home Assistant: l'[integrazione](../README.it.md) di questo progetto, versione 0.5.1 o successiva.
+
+## Collegare Home Assistant
+
+1. Scegli **Home Assistant** e scrivi l'indirizzo, per esempio `http://192.168.1.10:8123` o quello `https://` che usi da fuori casa.
+2. Si apre la pagina di accesso del tuo Home Assistant: entra come sempre. L'app riceve un token, non la password.
+3. In alternativa usa un token di lunga durata, creato nel tuo profilo di Home Assistant.
+
+Con `http://` i dati viaggiano in chiaro: usalo solo nella rete di casa. I certificati HTTPS autofirmati non sono supportati.
+
+## Privacy e sicurezza
+
+- Nessuna raccolta dati, pubblicità, statistica o server proprio. L'unico permesso è l'accesso a Internet.
+- L'app comunica solo con `intelliclima.fantinicosmi.it` e con il tuo Home Assistant.
+- Credenziali e token sono cifrati con una chiave dell'Android Keystore ed esclusi dai backup. Della password Intelliclima+ viene salvata solo l'impronta SHA-256, che però il cloud accetta al suo posto.
+
+## Limiti
+
+- **Stato: prima versione.** L'interfaccia e i comandi sono stati provati con un cloud simulato e con un vero Home Assistant 2026.12.3 in ambiente di prova. L'app non è ancora stata provata su un telefono reale né collegata direttamente al vero cloud.
+- Nessuna notifica, widget o funzione in background.
+- Stagione e temperature T1 e T2 si cambiano dall'app ufficiale o dal termostato.
+- La prima volta modifica un solo giorno del programma e confrontalo con il display.
+
+## Compilare
+
+Apri la cartella `android` con Android Studio, oppure:
+
+```bash
+cd android
+./gradlew assembleDebug
+```
+
+I test della logica si avviano dalla cartella principale con `node --test android/test/*.test.js`.
+
+## Disclaimer
+
+L'app è fornita "così com'è", senza garanzie, e **non è un dispositivo di sicurezza**. Valgono il [disclaimer del progetto](../README.it.md#disclaimer) e la licenza Apache-2.0. Non è affiliata a Fantini Cosmi; i marchi appartengono ai rispettivi proprietari.
+
+Sviluppata con l'aiuto di Claude, l'assistente AI di Anthropic. Protocollo: [ruizmarc/homebridge-intelliclima](https://github.com/ruizmarc/homebridge-intelliclima). Formato del programma: [mrc-labs](https://github.com/ruizmarc/homebridge-intelliclima/issues/4).

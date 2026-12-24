@@ -1,0 +1,30 @@
+name: App Android
+on:
+  push:
+    paths: ["android/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Test della logica
+        run: node --test android/test/*.test.js
+      - name: Controlli e compilazione
+        working-directory: android
+        run: ./gradlew --no-daemon lintRelease assembleRelease assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: termo-ch180
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
