@@ -47,7 +47,7 @@ With `http://` data is not encrypted: use it only on your home network. Self-sig
 
 ## Limitations
 
-- **Status:** installation and sign-in work on a real phone. Commands and program were tested with a simulated cloud and with a real Home Assistant 2026.12.3 in a test environment.
+- **Status:** installation, sign-in and changing the comfort and economy temperatures work on a real phone and CH180WiFi. The other commands and the program were tested with a simulated cloud and with a real Home Assistant 2026.12.3 in a test environment.
 - No notifications, widgets or background features.
 - The season is changed in the official app or on the thermostat. Comfort and economy can be changed only for the current season.
 - The first time, change a single day of the program and compare it with the display.

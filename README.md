@@ -80,7 +80,7 @@ Nothing is sent before you confirm. **Undo changes** goes back to the program re
 2. Tap **Save temperatures**, check the values and confirm.
 3. Wait for the confirmation: the card reads the values back from the thermostat and reports an error if they don't change.
 
-They apply to every day. In winter comfort must be higher than economy, in summer lower. They can be changed only for the current season.
+They apply to every day. In winter comfort must be higher than economy, in summer lower. They can be changed only for the current season. Tested on a real CH180WiFi in winter; summer has not been tested yet.
 
 ### Good to know
 
@@ -140,7 +140,7 @@ Never post your credentials in issues.
 
 ## Android app
 
-[Termo CH180](android/README.md) is this project's unofficial app: it controls the thermostat with an Intelliclima+ account or through Home Assistant, and edits the weekly program. It is a first version.
+[Termo CH180](android/README.md) is this project's unofficial app: it controls the thermostat with an Intelliclima+ account or through Home Assistant, and edits the weekly program.
 
 ## Disclaimer
 

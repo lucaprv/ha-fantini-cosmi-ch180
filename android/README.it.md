@@ -47,7 +47,7 @@ Con `http://` i dati viaggiano in chiaro: usalo solo nella rete di casa. I certi
 
 ## Limiti
 
-- **Stato:** installazione e accesso funzionano su un telefono reale. Comandi e programma sono stati provati con un cloud simulato e con un vero Home Assistant 2026.12.3 in ambiente di prova.
+- **Stato:** installazione, accesso e modifica delle temperature comfort ed economy funzionano su un telefono e un CH180WiFi reali. Gli altri comandi e il programma sono stati provati con un cloud simulato e con un vero Home Assistant 2026.12.3 in ambiente di prova.
 - Nessuna notifica, widget o funzione in background.
 - La stagione si cambia dall'app ufficiale o dal termostato. Comfort ed economy si modificano solo per la stagione in uso.
 - La prima volta modifica un solo giorno del programma e confrontalo con il display.

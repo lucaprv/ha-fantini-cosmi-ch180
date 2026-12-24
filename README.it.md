@@ -80,7 +80,7 @@ Nulla viene inviato prima della conferma. **Annulla modifiche** torna al program
 2. Tocca **Salva temperature**, controlla i valori e conferma.
 3. Attendi la conferma: la card rilegge i valori dal termostato e segnala un errore se non cambiano.
 
-Valgono per tutti i giorni. In inverno comfort deve essere più alta di economy, in estate più bassa. Si modificano solo per la stagione in uso.
+Valgono per tutti i giorni. In inverno comfort deve essere più alta di economy, in estate più bassa. Si modificano solo per la stagione in uso. Provato su un CH180WiFi reale in inverno; l'estate non è ancora stata provata.
 
 ### Da sapere
 
@@ -140,7 +140,7 @@ Non pubblicare credenziali nelle segnalazioni.
 
 ## App Android
 
-[Termo CH180](android/README.it.md) è l'app non ufficiale di questo progetto: controlla il termostato con l'account Intelliclima+ o tramite Home Assistant, e modifica il programma settimanale. È alla prima versione.
+[Termo CH180](android/README.it.md) è l'app non ufficiale di questo progetto: controlla il termostato con l'account Intelliclima+ o tramite Home Assistant, e modifica il programma settimanale.
 
 ## Disclaimer
 
