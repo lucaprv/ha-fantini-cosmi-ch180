@@ -21,6 +21,16 @@ App **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi. Funziona d
 - Un CH180WiFi già aggiunto nell'app ufficiale Intelliclima+.
 - Per Home Assistant: l'[integrazione](../README.it.md) di questo progetto, versione 0.5.1 o successiva.
 
+## Installazione
+
+1. Dal telefono scarica **[termo-ch180-1.0.0.apk](https://github.com/lucaprv/ha-fantini-cosmi-ch180/raw/main/android/apk/termo-ch180-1.0.0.apk)** e aprilo.
+2. Se Android lo chiede, consenti al browser di installare app sconosciute. Puoi togliere il permesso subito dopo.
+3. Apri l'app, leggi il disclaimer e scegli come collegarti.
+
+Non è sul Play Store e non si aggiorna da sola. Play Protect può mostrare un avviso, perché l'app non proviene dal Play Store.
+
+SHA-256 del file: `f87170bc7b69cc899e86ac83a6f4daff70b6af12fa2cc85075a7faa28a5c4a77`
+
 ## Collegare Home Assistant
 
 1. Scegli **Home Assistant** e scrivi l'indirizzo, per esempio `http://192.168.1.10:8123` o quello `https://` che usi da fuori casa.

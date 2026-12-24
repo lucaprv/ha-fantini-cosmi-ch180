@@ -21,6 +21,16 @@
 - A CH180WiFi already added in the official Intelliclima+ app.
 - For Home Assistant: this project's [integration](../README.md), version 0.5.1 or later.
 
+## Installation
+
+1. On your phone, download **[termo-ch180-1.0.0.apk](https://github.com/lucaprv/ha-fantini-cosmi-ch180/raw/main/android/apk/termo-ch180-1.0.0.apk)** and open it.
+2. If Android asks, allow your browser to install unknown apps. You can remove the permission right afterwards.
+3. Open the app, read the disclaimer and choose how to connect.
+
+It is not on the Play Store and does not update by itself. Play Protect may show a warning because the app does not come from the Play Store.
+
+File SHA-256: `f87170bc7b69cc899e86ac83a6f4daff70b6af12fa2cc85075a7faa28a5c4a77`
+
 ## Connecting Home Assistant
 
 1. Choose **Home Assistant** and enter the address, for example `http://192.168.1.10:8123` or the `https://` one you use away from home.
