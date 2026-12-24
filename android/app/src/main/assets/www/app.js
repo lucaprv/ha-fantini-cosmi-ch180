@@ -294,7 +294,7 @@
       const select = (key, options) => h("select", { id: `s-${key}`, onchange: (e) => { s[key] = key === "interval" ? Number(e.target.value) : e.target.value; save(); look(); schedule(); render(); } },
         options.map(([v, label]) => h("option", { value: v, selected: s[key] === v }, label)));
       const flag = (key, label) => h("label", { class: "row" }, label, h("input", { type: "checkbox", id: `s-${key}`, checked: s[key], onchange: (e) => { s[key] = e.target.checked; save(); look(); } }));
-      const conn = (kind) => h("div", { class: "row" }, h("span", null, t(kind), h("br"), h("span", { class: "soft small" }, store.active === kind ? t("inUse") : "")),
+      const conn = (kind) => h("div", { class: "row" }, h("span", null, kind === "demo" ? "Demo" : t(kind), h("br"), h("span", { class: "soft small" }, store.active === kind ? t("inUse") : "")),
         h("span", null, store.active !== kind && h("button", { onclick: () => activate(kind), id: `use-${kind}` }, t("use")), " ", h("button", { class: "danger", id: `out-${kind}`, onclick: () => logout(kind) }, t("logout"))));
       return [h("div", { class: "scroll" }, h("div", { class: "page" }, h("h1", null, t("settings")),
         h("h2", null, t("connections")), h("div", { class: "list" }, store.cloud && conn("cloud"), store.ha && conn("ha"), store.active === "demo" && conn("demo"),
