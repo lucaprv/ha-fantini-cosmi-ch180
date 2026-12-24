@@ -13,7 +13,7 @@
 - `climate` entity: off, manual (heat or cool depending on the season), auto; target temperature from 5 to 30 °C in 0.5 °C steps.
 - Sensors: temperature, humidity, active setpoint, mode, season, relay, connection, T1/T2/T3, manual and antifreeze temperatures. Only those the thermostat reports a value for are created.
 - Raw sensors, disabled by default: firmware, last contact, alarms, Wi-Fi quality.
-- [Card](#weekly-program-card) to edit the thermostat's own program.
+- [Card](#weekly-program-card) to edit the thermostat's own program and the comfort and economy temperatures.
 - Downloadable diagnostics without serial numbers, passwords or Wi-Fi details.
 
 ## Requirements
@@ -49,7 +49,7 @@ The card shows and edits the program **stored in the thermostat**. It is include
 
 ### Adding it to a dashboard
 
-1. Install or update the integration to version 0.5.1 or later and restart Home Assistant.
+1. Install or update the integration to version 0.6.0 or later and restart Home Assistant.
 2. Reload the page with an empty cache (in the app: close and reopen it).
 3. Open the dashboard, tap the pencil, then **Add card**.
 4. Open **By card** and search for **CH180**. Or, in **By entity**, choose the thermostat: the card is among the suggestions.
@@ -74,10 +74,17 @@ title: Heating  # optional
 
 Nothing is sent before you confirm. **Undo changes** goes back to the program read from the thermostat.
 
+### Setting the comfort and economy temperatures
+
+1. At the bottom of the card, under **Temperatures**, use **−** and **+** for comfort (T2) and economy (T1), in half-degree steps from 5 to 30 °C.
+2. Tap **Save temperatures**, check the values and confirm.
+3. Wait for the confirmation: the card reads the values back from the thermostat and reports an error if they don't change.
+
+They apply to every day. In winter comfort must be higher than economy, in summer lower. They can be changed only for the current season.
+
 ### Good to know
 
 - The thermostat follows this program only in **auto** mode. If you use the Home Assistant program described below, turn it off: the two conflict.
-- T1 and T2 temperatures are set in the app or on the thermostat.
 - The first time, change a single day and compare it with the display.
 - If an error appears, check the display before trying again: the change may have arrived anyway.
 - If the card is not listed or you see "Custom element doesn't exist", clear the browser or app cache.
@@ -106,6 +113,17 @@ target:
 data:
   days: [monday]
   comfort: "06:30-08:30, 17:00-22:30"
+```
+
+The `set_program_temperatures` action changes comfort (T2) and economy (T1) for the current season:
+
+```yaml
+action: fantini_ch180.set_program_temperatures
+target:
+  entity_id: climate.ch180wifi
+data:
+  comfort: 20.5
+  economy: 17
 ```
 
 Times are in half-hour steps; everything outside the given periods is economy (T1). It takes about 30 seconds per day (90 at most); the integration then reads the program back and reports an error if it doesn't match. After an error, check the display: the thermostat may have received the change anyway. To use the built-in program, the thermostat must be in auto mode and the Home Assistant program turned off.

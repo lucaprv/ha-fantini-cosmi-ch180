@@ -8,7 +8,7 @@
   const MODES = ["manual", "auto", "holiday", "jolly", "off"];
   const SLOTS = 48;
 
-  /* code: auth | network | refused | mismatch | server | nodevice */
+  /* code: auth | network | refused | mismatch | server | nodevice | unconfirmed */
   class AppError extends Error {
     constructor(code, detail = "") { super(detail || code); this.code = code; this.detail = detail; }
   }
@@ -22,6 +22,13 @@
   function temperatureFrame(celsius, season, zone) {
     const tenths = Math.round(celsius * 10);
     return `0C${hex(Math.floor(tenths / 10))}${hex(tenths % 10)}0${season}${zone.toString(16).toUpperCase()}0`;
+  }
+  /* T1 (economy) e T2 (comfort): inviate nell'ordine che mantiene T1 < T2 in inverno e T2 < T1 in estate. */
+  function presetsCommand({ economy, comfort }, season, zone, old) {
+    const t1 = "03" + temperatureFrame(economy, season, zone).slice(2);
+    const t2 = "06" + temperatureFrame(comfort, season, zone).slice(2);
+    const t2First = season === 0 ? old.comfort !== null && economy >= old.comfort : old.economy === null || comfort < old.economy;
+    return ["TEMPS", ...(t2First ? [t2, t1] : [t1, t2])].join(",");
   }
   function dayFrames(levels, day, season, zone) {
     if (levels.length !== SLOTS || levels.some((l) => ![0, 1, 2].includes(l))) throw new AppError("refused", "program");
@@ -82,6 +89,7 @@
       this.commandDelay = options.commandDelay === undefined ? 2000 : options.commandDelay;
       this.poll = options.poll === undefined ? 2000 : options.poll;
       this.timeout = options.timeout || 90000;
+      this.checkDelay = options.checkDelay === undefined ? 3000 : options.checkDelay;
       this.kind = "cloud";
       this._lock = queue();
       this._programLock = queue();
@@ -160,7 +168,7 @@
         id: sn, name: String(d.name || "CH180WiFi"), current: num(d.t_amb), target, manual, mode,
         season: summer ? "summer" : "winter", humidity: rh !== null && rh > 0 && rh <= 100 ? rh : null,
         relay: num(d.relay) === null ? null : num(d.relay) === 1,
-        online: d.online === undefined || d.online === null || d.online === "" ? null : String(d.online) === "OK",
+        online: d.online === undefined || d.online === null || d.online === "" ? null : String(d.online) !== "OFFLINE",
         t1: num(summer ? d.t1s : d.t1w), t2: num(summer ? d.t2s : d.t2w), programmable: true,
       };
     }
@@ -215,7 +223,30 @@
       return parsePrograms(await this._program("list", `programs2/list/${encodeURIComponent(id)}/${seasonNumber(season)}`));
     }
 
-    async getProgram(sn, season) { return byDayName(await this._readProgram(sn, season)); }
+    async getProgram(sn, season) {
+      const levels = byDayName(await this._readProgram(sn, season));
+      return { levels, temperatures: this._presets(sn, seasonNumber(season)) };
+    }
+
+    _presets(sn, season) {
+      const d = this._raw[sn] || {};
+      return { economy: num(season ? d.t1s : d.t1w), comfort: num(season ? d.t2s : d.t2w) };
+    }
+
+    /* Solo per la stagione in uso, come l'app ufficiale. Finisce quando il termostato conferma i valori. */
+    async setPresets(sn, wanted) {
+      const [season, zone] = this._where(sn);
+      if (season === 0 ? wanted.economy >= wanted.comfort : wanted.comfort >= wanted.economy) throw new AppError("refused", "T1/T2");
+      const command = presetsCommand(wanted, season, zone, this._presets(sn, season));
+      await this._lock(() => this._send(sn, command));
+      for (let i = 0; i < 10; i++) {
+        await sleep(this.checkDelay);
+        await this.list();
+        const now = this._presets(sn, season);
+        if (now.economy === wanted.economy && now.comfort === wanted.comfort) return;
+      }
+      throw new AppError("unconfirmed");
+    }
 
     setProgram(sn, dayName, levels, seasonName) {
       return this._programLock(async () => {
@@ -351,7 +382,7 @@
       const data = await this._api("POST", "services/fantini_ch180/get_program?return_response", { entity_id: id, season }, 90000);
       const answer = data && data.service_response && data.service_response[id];
       if (!answer || !answer.levels) throw new AppError("version");
-      return answer.levels;
+      return { levels: answer.levels, temperatures: answer.temperatures };
     }
 
     async setProgram(id, day, levels, season) {
@@ -367,6 +398,10 @@
       };
       await this._api("POST", "services/fantini_ch180/set_program?return_response",
         { entity_id: id, days: [day], season, comfort: runs(2), antifreeze: runs(0) }, 240000);
+    }
+
+    async setPresets(id, { economy, comfort }) {
+      await this._api("POST", "services/fantini_ch180/set_program_temperatures?return_response", { entity_id: id, economy, comfort }, 120000);
     }
 
     async revoke() {
@@ -387,6 +422,7 @@
       this.kind = "demo";
       this.delay = delay;
       this.programs = { winter: week(), summer: week() };
+      this.presets = { winter: { economy: 17, comfort: 20.5 }, summer: { economy: 28, comfort: 25 } };
       this.device = {
         id: "demo", name, current: 19.4, target: 20.5, manual: 20, mode: "auto", season: "winter", humidity: 47,
         relay: true, online: true, t1: 17, t2: 20.5, programmable: true,
@@ -394,13 +430,17 @@
     }
     async list() { await sleep(this.delay); return [{ ...this.device }]; }
     async setTarget(id, celsius) { await sleep(this.delay); this._set({ target: celsius, manual: celsius, mode: "manual" }); }
-    async setMode(id, mode) { await sleep(this.delay); this._set({ mode, target: mode === "auto" ? 20.5 : this.device.manual }); }
+    async setMode(id, mode) { await sleep(this.delay); this._set({ mode, target: mode === "auto" ? this.presets.winter.comfort : this.device.manual }); }
     _set(change) { Object.assign(this.device, change); this.device.relay = this.device.mode !== "off" && this.device.target > this.device.current; }
-    async getProgram(id, season) { await sleep(this.delay); return Object.fromEntries(Object.entries(this.programs[season]).map(([d, l]) => [d, [...l]])); }
+    async getProgram(id, season) {
+      await sleep(this.delay);
+      return { levels: Object.fromEntries(Object.entries(this.programs[season]).map(([d, l]) => [d, [...l]])), temperatures: { ...this.presets[season] } };
+    }
+    async setPresets(id, wanted) { await sleep(this.delay); this.presets.winter = { ...wanted }; if (this.device.mode === "auto") this._set({ target: wanted.comfort }); }
     async setProgram(id, day, levels, season) { await sleep(this.delay * 3); this.programs[season][day] = [...levels]; }
   }
 
-  const api = { AppError, CloudClient, HaClient, DemoClient, DAYS, modeFrame, temperatureFrame, dayFrames, parsePrograms, buildLevels, sha256 };
+  const api = { AppError, CloudClient, HaClient, DemoClient, DAYS, modeFrame, temperatureFrame, presetsCommand, dayFrames, parsePrograms, buildLevels, sha256 };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.CH180 = api;
 })(typeof globalThis !== "undefined" ? globalThis : window);

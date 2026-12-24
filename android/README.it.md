@@ -10,7 +10,7 @@ App **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi. Funziona d
 
 - **Accesso** con account Intelliclima+, con Home Assistant o con entrambi, passando dall'uno all'altro. C'è anche una demo senza account.
 - **Casa:** temperatura attuale e impostata, stato del riscaldamento, umidità; modalità spento, manuale e automatico.
-- **Programma settimanale:** lettura e modifica del programma salvato nel termostato, per inverno, estate e vacanza.
+- **Programma settimanale:** lettura e modifica del programma salvato nel termostato, per inverno, estate e vacanza, e delle temperature comfort (T2) ed economy (T1).
 - **Impostazioni:** tema, lingua (italiano e inglese), frequenza di aggiornamento, schermo sempre acceso, conferma prima di spegnere.
 - **Guida, disclaimer, privacy, crediti e diagnostica** senza dati personali.
 - Adatta a telefoni e tablet.
@@ -19,17 +19,17 @@ App **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi. Funziona d
 
 - Android 8 o successivo, con *Android System WebView* aggiornato dal Play Store.
 - Un CH180WiFi già aggiunto nell'app ufficiale Intelliclima+.
-- Per Home Assistant: l'[integrazione](../README.it.md) di questo progetto, versione 0.5.1 o successiva.
+- Per Home Assistant: l'[integrazione](../README.it.md) di questo progetto, versione 0.6.0 o successiva.
 
 ## Installazione
 
-1. Dal telefono scarica **[termo-ch180-1.0.0.apk](https://github.com/lucaprv/ha-fantini-cosmi-ch180/raw/main/android/apk/termo-ch180-1.0.0.apk)** e aprilo.
+1. Dal telefono scarica **[termo-ch180-1.1.0.apk](https://github.com/lucaprv/ha-fantini-cosmi-ch180/raw/main/android/apk/termo-ch180-1.1.0.apk)** e aprilo.
 2. Se Android lo chiede, consenti al browser di installare app sconosciute. Puoi togliere il permesso subito dopo.
 3. Apri l'app, leggi il disclaimer e scegli come collegarti.
 
 Non è sul Play Store e non si aggiorna da sola. Play Protect può mostrare un avviso, perché l'app non proviene dal Play Store.
 
-SHA-256 del file: `f87170bc7b69cc899e86ac83a6f4daff70b6af12fa2cc85075a7faa28a5c4a77`
+SHA-256 del file: `1fc44f349a513ff15dc319609cd66899eb3f952c4c95ff3fb04fbb145f8dad75`
 
 ## Collegare Home Assistant
 
@@ -47,9 +47,9 @@ Con `http://` i dati viaggiano in chiaro: usalo solo nella rete di casa. I certi
 
 ## Limiti
 
-- **Stato: prima versione.** L'interfaccia e i comandi sono stati provati con un cloud simulato e con un vero Home Assistant 2026.12.3 in ambiente di prova. L'app non è ancora stata provata su un telefono reale né collegata direttamente al vero cloud.
+- **Stato:** installazione e accesso funzionano su un telefono reale. Comandi e programma sono stati provati con un cloud simulato e con un vero Home Assistant 2026.12.3 in ambiente di prova.
 - Nessuna notifica, widget o funzione in background.
-- Stagione e temperature T1 e T2 si cambiano dall'app ufficiale o dal termostato.
+- La stagione si cambia dall'app ufficiale o dal termostato. Comfort ed economy si modificano solo per la stagione in uso.
 - La prima volta modifica un solo giorno del programma e confrontalo con il display.
 
 ## Compilare

@@ -6,3 +6,6 @@ licenza Apache-2.0, riscritto e modificato in Python per Home Assistant.
 
 Il formato del programma settimanale è stato documentato da mrc-labs:
 https://github.com/ruizmarc/homebridge-intelliclima/issues/4
+
+Il comando per le temperature T1 e T2 è stato ricavato, per interoperabilità,
+dal comportamento dell'app ufficiale Intelliclima+. Nessun suo codice è incluso.

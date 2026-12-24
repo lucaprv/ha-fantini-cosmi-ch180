@@ -56,6 +56,28 @@ def temperature_frame(celsius: float, season: int, zone: int) -> str:
     return f"0C{whole:02X}{tenths:02X}0{season}{zone:X}0"
 
 
+def presets_command(
+    economy: float,
+    comfort: float,
+    season: int,
+    zone: int,
+    old_economy: float | None,
+    old_comfort: float | None,
+) -> str:
+    """Comando per T1 (economy) e T2 (comfort), come lo compone l'app ufficiale.
+
+    In inverno T1 < T2, in estate T2 < T1: i due valori partono nell'ordine che
+    mantiene questa regola anche tra un comando e l'altro.
+    """
+    t1 = "03" + temperature_frame(economy, season, zone)[2:]
+    t2 = "06" + temperature_frame(comfort, season, zone)[2:]
+    if season == 0:
+        t2_first = old_comfort is not None and economy >= old_comfort
+    else:
+        t2_first = old_economy is None or comfort < old_economy
+    return ",".join(["TEMPS", *((t2, t1) if t2_first else (t1, t2))])
+
+
 def describe_answer(data: Any) -> str:
     """Riassume una risposta per i messaggi d'errore, senza dati personali."""
     if not isinstance(data, dict):
@@ -208,6 +230,11 @@ class IntelliclimaClient:
         async with self._lock:
             await self._send(serial, PRE_MODE_FRAME)
             await self._send(serial, mode_frame(mode, season, zone))
+
+    async def set_presets(self, serial: str, command: str) -> None:
+        """Invia T1 e T2."""
+        async with self._lock:
+            await self._send(serial, command)
 
     async def _program_call(
         self, step: str, path: str, body: Any = None, any_status: bool = False

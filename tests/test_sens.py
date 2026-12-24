@@ -11,7 +11,7 @@ async def test_sensors(hass,cloud):
     assert S("sensor.salotto_t1_inverno").state=="18.0"
     assert not S("sensor.salotto_umidita") and not S("sensor.salotto_t3_inverno")
     r=er.async_get(hass).async_get("sensor.salotto_firmware"); assert r and r.disabled_by
-    cloud.dev.update(relay="0",online="KO"); await call(hass,"turn_off")
+    cloud.dev.update(relay="0",online="OFFLINE"); await call(hass,"turn_off")
     assert S("binary_sensor.salotto_rele").state=="off" and S("binary_sensor.salotto_connessione").state=="off" and S("sensor.salotto_modalita").state=="off"
 async def test_rh(hass,cloud):
     cloud.dev["rh"]="48"; hass.config.language="it"; await setup(hass)

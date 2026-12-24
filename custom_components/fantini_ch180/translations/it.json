@@ -136,6 +136,20 @@
           "description": "Se omessa vale quella attuale."
         }
       }
+    },
+    "set_program_temperatures": {
+      "name": "Imposta temperature del programma",
+      "description": "Cambia comfort (T2) ed economy (T1) per la stagione in uso.",
+      "fields": {
+        "comfort": {
+          "name": "Comfort (T2)",
+          "description": "Più alta di economy in inverno, più bassa in estate."
+        },
+        "economy": {
+          "name": "Economy (T1)",
+          "description": "Temperatura fuori dalle fasce comfort."
+        }
+      }
     }
   },
   "selector": {

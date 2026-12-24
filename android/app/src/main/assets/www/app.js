@@ -339,8 +339,13 @@
       connection: {
         sendMessagePromise: async ({ service, service_data: a }) => {
           try {
-            if (service === "get_program") return { response: { [d.id]: { levels: await c.getProgram(d.id, a.season) } } };
+            if (service === "get_program") return { response: { [d.id]: await c.getProgram(d.id, a.season) } };
             N.keepAwake(true);
+            if (service === "set_program_temperatures") {
+              try { await c.setPresets(d.id, a); } finally { look(); }
+              setTimeout(() => { if (c === client) refresh(true); }, 500);
+              return { response: { [d.id]: {} } };
+            }
             try { await c.setProgram(d.id, a.days[0], window.CH180.buildLevels(a.comfort, a.antifreeze), a.season); } finally { look(); }
             return { response: { [d.id]: { written: a.days } } };
           } catch (e) { throw new Error(clean(e)); }

@@ -14,7 +14,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .entity import Ch180Entity
 
-# Chiave del cloud -> valore che indica "acceso"
+# Chiave del cloud -> funzione che dice se è "acceso".
+# Come nell'app ufficiale, solo "OFFLINE" indica un termostato scollegato.
 SENSORS = (
     (
         BinarySensorEntityDescription(
@@ -22,7 +23,7 @@ SENSORS = (
             translation_key="relay",
             device_class=BinarySensorDeviceClass.RUNNING,
         ),
-        "1",
+        lambda value: value == "1",
     ),
     (
         BinarySensorEntityDescription(
@@ -31,7 +32,7 @@ SENSORS = (
             device_class=BinarySensorDeviceClass.CONNECTIVITY,
             entity_category=EntityCategory.DIAGNOSTIC,
         ),
-        "OK",
+        lambda value: value != "OFFLINE",
     ),
 )
 
@@ -52,7 +53,7 @@ async def async_setup_entry(
 class Ch180BinarySensor(Ch180Entity, BinarySensorEntity):
     """Relè e connessione al cloud."""
 
-    def __init__(self, coordinator, serial, description, on_value: str) -> None:
+    def __init__(self, coordinator, serial, description, on_value) -> None:
         super().__init__(coordinator, serial)
         self.entity_description = description
         self._on_value = on_value
@@ -61,4 +62,4 @@ class Ch180BinarySensor(Ch180Entity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         value = self._device.get(self.entity_description.key)
-        return None if value in (None, "") else str(value) == self._on_value
+        return None if value in (None, "") else self._on_value(str(value))

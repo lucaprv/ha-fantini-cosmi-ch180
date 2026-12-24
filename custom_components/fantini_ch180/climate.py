@@ -25,6 +25,7 @@ from homeassistant.helpers.entity_platform import (
 )
 
 from .api import (
+    presets_command,
     MODE_AUTO,
     MODE_HOLIDAY,
     MODE_JOLLY,
@@ -32,7 +33,7 @@ from .api import (
     MODE_OFF,
     CloudError,
 )
-from .const import REFRESH_DELAY
+from .const import PRESET_CHECK_DELAY, PRESET_CHECKS, REFRESH_DELAY
 from .entity import Ch180Entity, humidity, to_number
 from .program import DAYS, SEASONS, build_levels, decode_days, describe, parse_programs
 
@@ -73,6 +74,13 @@ async def async_setup_entry(
             vol.Optional("season"): vol.In(SEASONS),
         },
         "async_set_program",
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    preset = vol.All(vol.Coerce(float), vol.Range(min=5, max=30))
+    platform.async_register_entity_service(
+        "set_program_temperatures",
+        {vol.Required("economy"): preset, vol.Required("comfort"): preset},
+        "async_set_program_temperatures",
         supports_response=SupportsResponse.OPTIONAL,
     )
 
@@ -250,7 +258,56 @@ class Ch180Climate(Ch180Entity, ClimateEntity):
             for day, value in DAYS.items()
             if value == number
         }
-        return {"days": decode_days(raw), "levels": levels, "raw": raw}
+        return {
+            "days": decode_days(raw),
+            "levels": levels,
+            "temperatures": self._presets(self._season_number(season)),
+            "raw": raw,
+        }
+
+    def _presets(self, season: int) -> dict[str, float | None]:
+        """T1 e T2 della stagione indicata."""
+        suffix = "s" if season else "w"
+        return {
+            "economy": self._number(f"t1{suffix}"),
+            "comfort": self._number(f"t2{suffix}"),
+        }
+
+    async def async_set_program_temperatures(
+        self, economy: float, comfort: float
+    ) -> dict[str, Any]:
+        """Cambia T1 e T2 della stagione in uso e verifica che siano arrivate."""
+        economy, comfort = round(economy, 1), round(comfort, 1)
+        season = self._season
+        if (economy >= comfort) if season == 0 else (comfort >= economy):
+            raise ServiceValidationError(
+                "In inverno economy deve essere più bassa di comfort, in estate più alta"
+            )
+        previous = self._presets(season)
+        wanted = {"economy": economy, "comfort": comfort}
+        try:
+            await self.coordinator.client.set_presets(
+                self._serial,
+                presets_command(
+                    economy,
+                    comfort,
+                    season,
+                    self._zone,
+                    previous["economy"],
+                    previous["comfort"],
+                ),
+            )
+        except CloudError as err:
+            raise HomeAssistantError(f"Temperature non inviate: {err}") from err
+        for _ in range(PRESET_CHECKS):
+            await asyncio.sleep(PRESET_CHECK_DELAY)
+            await self.coordinator.async_refresh()
+            if self._presets(season) == wanted:
+                return {"temperatures": wanted, "previous": previous}
+        raise HomeAssistantError(
+            "Temperature inviate, ma il termostato non le ha ancora confermate: "
+            "controlla il display"
+        )
 
     async def async_set_program(
         self,

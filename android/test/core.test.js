@@ -33,6 +33,7 @@ function server(state) {
         if (p.includes("changedaytodb")) { const j = JSON.parse(body); state.saved = j; if (!state.lost) state.prog[j.uid.split("-").pop()] = JSON.parse(j.profile); return send({ status: "OK" }); }
         const f = p.split("/").pop();
         state.frames.push(f);
+        if (f.startsWith("TEMPS") && !state.lost) for (const x of f.split(",").slice(1)) state.dev[(x.startsWith("03") ? "t1" : "t2") + (x[7] === "1" ? "s" : "w")] = String(parseInt(x.slice(2, 4), 16) + parseInt(x.slice(4, 6), 16) / 10);
         if (f.startsWith("0C")) state.dev.tmanw = String(parseInt(f.slice(2, 4), 16) + parseInt(f.slice(4, 6), 16) / 10);
         if (f.startsWith("1B")) state.dev.c_mode = f[3];
         send({ status: "OK" });
@@ -49,7 +50,7 @@ async function setup(t, over = {}) {
   const s = await server(state);
   t.after(() => s.close());
   const client = new C.CloudClient(fetcher, { user: "mario rossi", hash: await C.sha256("x"), uuid: "U" },
-    { base: `http://127.0.0.1:${s.address().port}/api/`, commandDelay: 0, poll: 1, timeout: 60 });
+    { base: `http://127.0.0.1:${s.address().port}/api/`, commandDelay: 0, poll: 1, timeout: 60, checkDelay: 0 });
   return { state, client };
 }
 
@@ -89,7 +90,7 @@ test("scrittura del programma", async (t) => {
   assert.deepEqual(state.sent, { serial: "ABC123", comandi: `PROGS,${FRAMES}` });
   assert.equal(state.saved.uid, "7-0-1");
   assert.equal(state.saved.name, "P0");
-  assert.deepEqual((await client.getProgram("ABC123", "winter")).monday, levels);
+  assert.deepEqual((await client.getProgram("ABC123", "winter")).levels.monday, levels);
 });
 for (const [name, over, code] of [["PROGERROR", { checks: ["PROGERROR"] }, "refused"], ["nessuna conferma", { checks: ["WAIT"] }, "refused"], ["invio rifiutato", { refuse: true }, "refused"]]) {
   test(`errore senza aggiornare l'app: ${name}`, async (t) => {
@@ -103,6 +104,22 @@ test("programma diverso dopo la scrittura", async (t) => {
   const { client } = await setup(t, { lost: true });
   await client.list();
   await assert.rejects(client.setProgram("ABC123", "monday", C.buildLevels(EXAMPLE, ""), "winter"), { code: "mismatch" });
+});
+test("temperature comfort ed economy", async (t) => {
+  const { state, client } = await setup(t);
+  Object.assign(state.dev, { t1w: "17", t2w: "20.5", t1s: "28", t2s: "25" });
+  await client.list();
+  assert.deepEqual((await client.getProgram("ABC123", "summer")).temperatures, { economy: 28, comfort: 25 });
+  await client.setPresets("ABC123", { economy: 17.5, comfort: 21 });
+  assert.deepEqual(state.frames.splice(0), ["TEMPS,0311050000,0615000000"]);
+  await client.setPresets("ABC123", { economy: 21, comfort: 23 });
+  assert.deepEqual(state.frames.splice(0), ["TEMPS,0617000000,0315000000"]);
+  await assert.rejects(client.setPresets("ABC123", { economy: 23, comfort: 23 }), { code: "refused" });
+  assert.equal(state.frames.length, 0);
+  assert.equal(C.presetsCommand({ economy: 28, comfort: 25 }, 1, 2, { economy: 27, comfort: 24 }), "TEMPS,0619000120,031C000120");
+  assert.equal(C.presetsCommand({ economy: 30, comfort: 28 }, 1, 0, { economy: 27, comfort: 24 }), "TEMPS,031E000100,061C000100");
+  state.lost = true;
+  await assert.rejects(client.setPresets("ABC123", { economy: 17, comfort: 20 }), { code: "unconfirmed" });
 });
 test("rete assente", async () => {
   const client = new C.CloudClient(async () => { throw new Error("https://x/HASH"); }, { user: "a", hash: "HASH", uuid: "U" });

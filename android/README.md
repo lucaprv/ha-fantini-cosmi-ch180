@@ -10,7 +10,7 @@
 
 - **Sign in** with an Intelliclima+ account, with Home Assistant, or with both and switch between them. There is also a demo that needs no account.
 - **Home:** current and target temperature, heating state, humidity; off, manual and auto modes.
-- **Weekly program:** read and edit the program stored in the thermostat, for winter, summer and holiday.
+- **Weekly program:** read and edit the program stored in the thermostat, for winter, summer and holiday, and the comfort (T2) and economy (T1) temperatures.
 - **Settings:** theme, language (Italian and English), refresh interval, keep the screen on, ask before turning off.
 - **Guide, disclaimer, privacy, credits and diagnostics** without personal data.
 - Made for phones and tablets.
@@ -19,17 +19,17 @@
 
 - Android 8 or later, with *Android System WebView* updated from the Play Store.
 - A CH180WiFi already added in the official Intelliclima+ app.
-- For Home Assistant: this project's [integration](../README.md), version 0.5.1 or later.
+- For Home Assistant: this project's [integration](../README.md), version 0.6.0 or later.
 
 ## Installation
 
-1. On your phone, download **[termo-ch180-1.0.0.apk](https://github.com/lucaprv/ha-fantini-cosmi-ch180/raw/main/android/apk/termo-ch180-1.0.0.apk)** and open it.
+1. On your phone, download **[termo-ch180-1.1.0.apk](https://github.com/lucaprv/ha-fantini-cosmi-ch180/raw/main/android/apk/termo-ch180-1.1.0.apk)** and open it.
 2. If Android asks, allow your browser to install unknown apps. You can remove the permission right afterwards.
 3. Open the app, read the disclaimer and choose how to connect.
 
 It is not on the Play Store and does not update by itself. Play Protect may show a warning because the app does not come from the Play Store.
 
-File SHA-256: `f87170bc7b69cc899e86ac83a6f4daff70b6af12fa2cc85075a7faa28a5c4a77`
+File SHA-256: `1fc44f349a513ff15dc319609cd66899eb3f952c4c95ff3fb04fbb145f8dad75`
 
 ## Connecting Home Assistant
 
@@ -47,9 +47,9 @@ With `http://` data is not encrypted: use it only on your home network. Self-sig
 
 ## Limitations
 
-- **Status: first version.** The interface and commands were tested with a simulated cloud and with a real Home Assistant 2026.12.3 in a test environment. The app has not yet been tested on a real phone or connected directly to the real cloud.
+- **Status:** installation and sign-in work on a real phone. Commands and program were tested with a simulated cloud and with a real Home Assistant 2026.12.3 in a test environment.
 - No notifications, widgets or background features.
-- The season and the T1 and T2 temperatures are changed in the official app or on the thermostat.
+- The season is changed in the official app or on the thermostat. Comfort and economy can be changed only for the current season.
 - The first time, change a single day of the program and compare it with the display.
 
 ## Building

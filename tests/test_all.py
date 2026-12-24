@@ -8,7 +8,7 @@ D="fantini_ch180"; CRED={"username":"mario rossi","password":"x"}
 
 @pytest.fixture(autouse=True)
 def _en(enable_custom_integrations):
-    with patch.object(api,"COMMAND_DELAY",0), patch.object(api,"PROGRAM_POLL",0), patch.object(api,"PROGRAM_TIMEOUT",0.3), patch("custom_components.fantini_ch180.climate.REFRESH_DELAY",0): yield
+    with patch.object(api,"COMMAND_DELAY",0), patch.object(api,"PROGRAM_POLL",0), patch.object(api,"PROGRAM_TIMEOUT",0.3), patch("custom_components.fantini_ch180.climate.PRESET_CHECK_DELAY",0), patch("custom_components.fantini_ch180.climate.REFRESH_DELAY",0): yield
 
 class Cloud:
     def __init__(s):
@@ -37,6 +37,9 @@ class Cloud:
             if "changetocrono" in p: return r({"status":s.send,"error":"X1"})
             return r({"status":"OK"})
         f=p.rsplit("/",1)[1]; s.frames.append(f)
+        if f.startswith("TEMPS"):
+            for x in f.split(",")[1:]:
+                if not s.lost: s.dev[{"03":"t1","06":"t2"}[x[:2]]+("s" if x[7]=="1" else "w")]=str(int(x[2:4],16)+int(x[4:6],16)/10)
         if f[:2]=="0C": s.dev["tmanw"]=str(int(f[2:4],16)+int(f[4:6],16)/10)
         if f[:2]=="1B": s.dev["c_mode"]=f[3]
         return r({"status":"OK"})

@@ -13,7 +13,7 @@ Integrazione **non ufficiale** per il cronotermostato Fantini Cosmi CH180WiFi, t
 - Entità `climate`: spento, manuale (caldo o freddo secondo la stagione), automatico; setpoint da 5 a 30 °C a passi di 0,5 °C.
 - Sensori: temperatura, umidità, setpoint attivo, modalità, stagione, relè, connessione, temperature T1/T2/T3, manuale e antigelo. Vengono creati solo quelli per cui il termostato invia un valore.
 - Sensori grezzi disattivati di base: firmware, ultimo contatto, allarmi, qualità Wi-Fi.
-- [Card](#card-del-programma-settimanale) per modificare il programma interno del termostato.
+- [Card](#card-del-programma-settimanale) per modificare il programma interno del termostato e le temperature comfort ed economy.
 - Diagnostica scaricabile senza seriali, password o dati Wi-Fi.
 
 ## Requisiti
@@ -49,7 +49,7 @@ La card mostra e modifica il programma **salvato nel termostato**. È inclusa ne
 
 ### Aggiungerla alla dashboard
 
-1. Installa o aggiorna l'integrazione alla versione 0.5.1 o successiva e riavvia Home Assistant.
+1. Installa o aggiorna l'integrazione alla versione 0.6.0 o successiva e riavvia Home Assistant.
 2. Ricarica la pagina svuotando la cache (nell'app: chiudila e riaprila).
 3. Apri la dashboard, tocca la matita, poi **Aggiungi scheda**.
 4. Apri **Per scheda** e cerca **CH180**. In alternativa, in **Per entità** scegli il termostato: la card è tra i suggerimenti.
@@ -74,10 +74,17 @@ title: Riscaldamento  # facoltativo
 
 Nulla viene inviato prima della conferma. **Annulla modifiche** torna al programma letto dal termostato.
 
+### Impostare le temperature comfort ed economy
+
+1. In fondo alla card, sotto **Temperature**, usa **−** e **+** per comfort (T2) ed economy (T1), a passi di mezzo grado da 5 a 30 °C.
+2. Tocca **Salva temperature**, controlla i valori e conferma.
+3. Attendi la conferma: la card rilegge i valori dal termostato e segnala un errore se non cambiano.
+
+Valgono per tutti i giorni. In inverno comfort deve essere più alta di economy, in estate più bassa. Si modificano solo per la stagione in uso.
+
 ### Da sapere
 
 - Il termostato segue questo programma solo in **automatico**. Se usi il programma di Home Assistant descritto sotto, spegnilo: i due si contrastano.
-- Le temperature T1 e T2 si cambiano dall'app o dal termostato.
 - La prima volta modifica un solo giorno e confrontalo con il display.
 - Se compare un errore, controlla il display prima di riprovare: la modifica potrebbe essere arrivata comunque.
 - Se la card non compare nell'elenco o dà "Custom element doesn't exist", svuota la cache del browser o dell'app.
@@ -106,6 +113,17 @@ target:
 data:
   days: [monday]
   comfort: "06:30-08:30, 17:00-22:30"
+```
+
+L'azione `set_program_temperatures` cambia comfort (T2) ed economy (T1) per la stagione in uso:
+
+```yaml
+action: fantini_ch180.set_program_temperatures
+target:
+  entity_id: climate.ch180wifi
+data:
+  comfort: 20.5
+  economy: 17
 ```
 
 Gli orari vanno a passi di mezz'ora; fuori dai periodi indicati vale economy (T1). Servono circa 30 secondi per giorno (al massimo 90 di attesa); al termine il componente rilegge il programma e segnala un errore se non coincide. Dopo un errore controlla il display: il termostato potrebbe aver ricevuto comunque la modifica. Per usare il programma interno il termostato deve essere in automatico e il programma di Home Assistant spento.

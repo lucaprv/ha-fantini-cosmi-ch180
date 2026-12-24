@@ -136,6 +136,20 @@
           "description": "Defaults to the current one."
         }
       }
+    },
+    "set_program_temperatures": {
+      "name": "Set program temperatures",
+      "description": "Changes comfort (T2) and economy (T1) for the current season.",
+      "fields": {
+        "comfort": {
+          "name": "Comfort (T2)",
+          "description": "Higher than economy in winter, lower in summer."
+        },
+        "economy": {
+          "name": "Economy (T1)",
+          "description": "Temperature outside the comfort periods."
+        }
+      }
     }
   },
   "selector": {

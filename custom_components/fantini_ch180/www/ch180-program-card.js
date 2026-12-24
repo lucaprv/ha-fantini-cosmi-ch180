@@ -24,6 +24,12 @@
       missing: "Scegli un'entità del CH180WiFi nella configurazione della card.",
       unavailable: "Termostato non disponibile.", unsaved: "modificato", entity: "Termostato", name: "Titolo",
       dayMissing: "Il cloud non ha restituito questo giorno.",
+      temps: "Temperature", lower: (n) => `Abbassa ${n}`, raise: (n) => `Alza ${n}`, saveTemps: "Salva temperature",
+      otherSeason: (s) => `Si modificano solo per la stagione in uso (${s}).`,
+      order: (s) => (s === "summer" ? "In estate comfort deve essere più bassa di economy." : "In inverno comfort deve essere più alta di economy."),
+      confirmTemps: (c, e) => `Verranno impostate comfort ${c} ed economy ${e}. Valgono per tutti i giorni.`,
+      savingTemps: "Invio delle temperature…", savedTemps: "Temperature salvate.",
+      failedTemps: (e) => `Temperature non confermate: ${e}. Controlla il display: potrebbero essere arrivate comunque.`,
     },
     en: {
       title: "Weekly program",
@@ -45,6 +51,12 @@
       missing: "Pick a CH180WiFi entity in the card settings.",
       unavailable: "Thermostat unavailable.", unsaved: "changed", entity: "Thermostat", name: "Title",
       dayMissing: "The cloud did not return this day.",
+      temps: "Temperatures", lower: (n) => `Lower ${n}`, raise: (n) => `Raise ${n}`, saveTemps: "Save temperatures",
+      otherSeason: (s) => `They can be changed only for the current season (${s}).`,
+      order: (s) => (s === "summer" ? "In summer comfort must be lower than economy." : "In winter comfort must be higher than economy."),
+      confirmTemps: (c, e) => `Comfort will be set to ${c} and economy to ${e}. They apply to every day.`,
+      savingTemps: "Sending the temperatures…", savedTemps: "Temperatures saved.",
+      failedTemps: (e) => `Temperatures not confirmed: ${e}. Check the display: they may have arrived anyway.`,
     },
   };
 
@@ -81,6 +93,12 @@
     .bar { display: flex; height: 16px; border-radius: 5px; overflow: hidden; }
     .bar i { display: block; }
     .bar.empty { background: var(--divider-color); }
+    .temps { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color); }
+    .temp { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+    .temp > span { display: inline-flex; align-items: center; gap: 8px; }
+    .step { display: inline-flex; align-items: center; gap: 4px; }
+    .step b { min-width: 68px; text-align: center; font-weight: 600; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    .step button { width: 48px; height: 48px; border: 1px solid var(--divider-color); border-radius: 50%; font-size: 1.4rem; line-height: 1; }
     .axis { display: flex; justify-content: space-between; margin: 0 8px 0 62px; font-size: .75rem; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
     .l0 { background: var(--c0); } .l1 { background: var(--c1); } .l2 { background: var(--c2); }
     .edit { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--divider-color); }
@@ -106,9 +124,11 @@
     .msg { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--secondary-background-color); overflow-wrap: anywhere; }
     .msg.err { border-left: 4px solid var(--error-color, #db4437); }
     .msg.ok { border-left: 4px solid var(--success-color, #43a047); }
-    .busy .day, .busy .edit > :not(.actions):not(.msg) { pointer-events: none; opacity: .55; }
+    .busy .day, .busy .temp, .busy .edit > :not(.actions):not(.msg) { pointer-events: none; opacity: .55; }
     @container (min-width: 720px) {
-      .cols { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; gap: 24px; }
+      .cols { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; grid-template-rows: auto 1fr; column-gap: 24px; }
+      .edit { grid-column: 2; grid-row: 1 / span 2; }
+      .temps { grid-column: 1; }
       .edit { margin-top: 0; padding-top: 0; border-top: 0; }
     }`;
 
@@ -119,6 +139,8 @@
       this._season = null;
       this._saved = {};
       this._draft = {};
+      this._temps = null; // {economy, comfort} letti dal termostato
+      this._tempsDraft = null;
       this._day = DAYS[(new Date().getDay() + 6) % 7];
       this._brush = 2;
       this._copy = new Set();
@@ -137,6 +159,8 @@
         this._season = null;
         this._saved = {};
         this._draft = {};
+        this._temps = null;
+        this._tempsDraft = null;
         this._phase = "idle";
         this._request++;
       }
@@ -169,6 +193,23 @@
     _changed(day) { return !!this._draft[day] && !same(this._draft[day], this._saved[day]); }
     get _dirty() { return DAYS.some((day) => this._changed(day)); }
 
+    get _tempsChanged() {
+      return !!this._tempsDraft && ["economy", "comfort"].some((k) => this._tempsDraft[k] !== this._temps[k]);
+    }
+    get _tempsValid() {
+      const { economy, comfort } = this._tempsDraft || this._temps;
+      return this._season === "summer" ? comfort < economy : economy < comfort;
+    }
+    _degrees(value) {
+      return `${value.toLocaleString((this._hass && this._hass.language) || "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}°`;
+    }
+    _nudge(key, step) {
+      const from = (this._tempsDraft || this._temps)[key];
+      // Passi di mezzo grado, anche partendo da un valore come 20,3.
+      const next = step > 0 ? Math.floor(from * 2 + 1e-6) / 2 + 0.5 : Math.ceil(from * 2 - 1e-6) / 2 - 0.5;
+      this._tempsDraft = { ...(this._tempsDraft || this._temps), [key]: Math.min(30, Math.max(5, next)) };
+    }
+
     /* Giorni da scrivere, ognuno con le proprie fasce. */
     _plan() {
       const plan = {};
@@ -199,6 +240,9 @@
         const answer = await this._call("get_program", { season: this._season });
         if (request !== this._request) return;
         this._saved = answer.levels || {};
+        const temps = answer.temperatures;
+        this._temps = temps && Number.isFinite(temps.economy) && Number.isFinite(temps.comfort) ? { economy: temps.economy, comfort: temps.comfort } : null;
+        this._tempsDraft = null;
         this._draft = {};
         this._copy.clear();
         if (!Object.keys(this._saved).length) throw new Error(this._t.dayMissing);
@@ -241,6 +285,26 @@
       }
       this._copy.clear();
       this._msg = { type: "ok", text: this._t.saved(done.map((d) => this._dayName(d)).join(", ")) };
+      this._phase = "ready";
+      this._render();
+    }
+
+    async _saveTemps() {
+      const wanted = { ...this._tempsDraft };
+      const request = this._request;
+      this._phase = "saving";
+      this._msg = { text: this._t.savingTemps, temps: true };
+      this._render();
+      try {
+        await this._call("set_program_temperatures", wanted);
+        if (request !== this._request) return;
+        this._temps = wanted;
+        this._tempsDraft = null;
+        this._msg = { type: "ok", text: this._t.savedTemps, temps: true };
+      } catch (err) {
+        if (request !== this._request) return;
+        this._msg = { type: "err", text: this._t.failedTemps(err.message || err), temps: true };
+      }
       this._phase = "ready";
       this._render();
     }
@@ -302,7 +366,11 @@
         this._season = value;
         this._load();
         return;
-      } else if (act === "undo") { this._draft = {}; this._copy.clear(); this._msg = null; }
+      } else if (act === "up" || act === "down") { this._nudge(value, act === "up" ? 1 : -1); this._phase = "ready"; this._msg = null; }
+      else if (act === "temps-ask") { this._phase = "confirm-temps"; this._msg = null; }
+      else if (act === "temps-undo") { this._tempsDraft = null; this._phase = "ready"; }
+      else if (act === "temps-save") { this._saveTemps(); return; }
+      else if (act === "undo") { this._draft = {}; this._copy.clear(); this._msg = null; }
       else if (act === "ask") { this._phase = "confirm"; this._msg = null; }
       else if (act === "back") this._phase = "ready";
       else if (act === "save") { this._save(); return; }
@@ -337,7 +405,7 @@
         return;
       }
       const seg = add(head, "div", { class: "seg", role: "group", "aria-label": t.season });
-      const lock = this._busy || this._dirty;
+      const lock = this._busy || this._dirty || this._tempsChanged;
       ["winter", "summer"].forEach((s) =>
         add(seg, "button", { data: { act: "season", value: s }, "aria-pressed": this._season === s, disabled: lock && this._season !== s, text: t[s] }));
 
@@ -376,7 +444,8 @@
         [2, 1, 0].forEach((level) => {
           const b = add(brushes, "button", { data: { act: "brush", value: level }, "aria-pressed": this._brush === level });
           add(b, "span", { class: `dot l${level}` });
-          b.append(this._levelName(level));
+          const degrees = this._temps && { 2: this._temps.comfort, 1: this._temps.economy }[level];
+          b.append(this._levelName(level) + (degrees ? ` ${this._degrees(degrees)}` : ""));
         });
         const grid = add(edit, "div", { class: "grid" });
         for (let r = 0; r < 4; r++) {
@@ -412,8 +481,38 @@
         add(row, "button", { class: "main", data: { act: "ask" }, disabled: !days.length, text: t.save });
         if (this._dirty || this._copy.size) add(row, "button", { data: { act: "undo" }, text: t.undo });
       }
-      if (this._msg) this._message(edit, add, t);
+      if (this._msg && !this._msg.temps) this._message(edit, add, t);
       if (state.state !== "auto") add(edit, "div", { class: "msg", text: t.notAuto });
+      if (this._temps) this._temperatures(cols, add, t);
+    }
+
+    /* Comfort (T2) ed economy (T1), comuni a tutti i giorni della stagione. */
+    _temperatures(parent, add, t) {
+      const box = add(parent, "div", { class: "temps" });
+      add(box, "h3", { text: t.temps });
+      const current = this._season === this._current;
+      const shown = this._tempsDraft || this._temps;
+      [["comfort", 2], ["economy", 1]].forEach(([key, level]) => {
+        const row = add(box, "div", { class: "temp" });
+        const name = add(row, "span");
+        add(name, "span", { class: `dot l${level}` });
+        name.append(t[key]);
+        const step = add(row, "div", { class: "step" });
+        const off = !current || this._busy;
+        if (current) add(step, "button", { data: { act: "down", value: key }, "aria-label": t.lower(t[key]), disabled: off || shown[key] <= 5, text: "−" });
+        add(step, "b", { "aria-live": "polite", text: this._degrees(shown[key]) });
+        if (current) add(step, "button", { data: { act: "up", value: key }, "aria-label": t.raise(t[key]), disabled: off || shown[key] >= 30, text: "+" });
+      });
+      if (!current) add(box, "div", { class: "sub", text: t.otherSeason(t[this._current].toLowerCase()) });
+      if (this._tempsChanged && this._phase !== "saving") {
+        if (!this._tempsValid) add(box, "div", { class: "msg err", role: "status", text: t.order(this._season) });
+        const confirm = this._phase === "confirm-temps";
+        if (confirm) add(box, "div", { class: "msg", role: "status", text: t.confirmTemps(this._degrees(shown.comfort), this._degrees(shown.economy)) });
+        const row = add(box, "div", { class: "actions" });
+        add(row, "button", { class: "main", data: { act: confirm ? "temps-save" : "temps-ask" }, disabled: !this._tempsValid, text: confirm ? t.yes : t.saveTemps });
+        add(row, "button", { data: { act: confirm ? "back" : "temps-undo" }, text: confirm ? t.no : t.undo });
+      }
+      if (this._msg && this._msg.temps) this._message(box, add, t);
     }
 
     _show(root) {
